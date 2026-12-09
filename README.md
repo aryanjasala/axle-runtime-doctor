@@ -79,6 +79,7 @@ wp axle-runtime-doctor timing run
 wp axle-runtime-doctor updates
 wp axle-runtime-doctor settings --confirm=on
 wp axle-runtime-doctor confirm <update-id>
+wp axle-runtime-doctor confirm <update-id> --page=https://example.com/shop/
 ```
 
 ## Screenshots
