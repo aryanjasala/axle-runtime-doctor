@@ -1,6 +1,6 @@
 # Reference
 
-## How the checks run
+## Running the checks
 
 Every check runs inside a web request, because WP-CLI runs a different PHP from the one visitors get (OPcache is usually off on the command line, and the ini values differ).
 
@@ -30,7 +30,7 @@ An import is read as data only. The text is cut off above 256 KB before it is de
 
 **One-time codes.** Site A makes a code, site B pastes it. The code holds A's address and a random token, plus a checksum that catches typos and cut-off pastes. A keeps only a hash of the token, accepts it once, and stops accepting it after 10 minutes (filterable). B calls `GET /wp-json/axle-runtime-doctor/v1/share` over https with the token in the `X-Axle-Runtime-Doctor-Probe` header, through the safe HTTP functions, so private and local addresses are refused. Turn it off with the `axle_runtime_doctor_direct_enabled` filter.
 
-## What keeps the page cache from working
+## Page cache blockers
 
 The Page cache tab, `wp axle-runtime-doctor page-cache` and the `page_cache` check all run one test.
 
@@ -57,7 +57,7 @@ The Compare tab, view **With another day**, shows it.
 - **The match.** Updates are logged with the version before and after. A page that got slower by at least 100 ms and 30 percent since the last timing is matched to every update logged in between, and the email subject names it. With more than one update, **Confirm it** per update shows which one adds the time.
 - **Confirm it.** Loads the page twice from the server, back to back: once as usual, once without the plugin. The second request carries a single-use token, which a must-use file reads to leave that one plugin out. The verdict is `confirmed` (the plugin explains at least half of the slowdown), `partly`, `not` or `inconclusive` (the plugin was not left out, or the page fails without it). Nothing is deactivated.
 
-### What the must-use file does and does not do
+### The must-use file
 
 It is written only when you turn **Confirm it** on in the settings (or run `wp axle-runtime-doctor settings --confirm=on`), and removed when you turn it off, when the plugin is deactivated (the setting goes off too) and when it is deleted. It is called `axle-runtime-doctor-confirm.php` in the must-use plugins folder, and the plugin never overwrites a file of that name that is not its own.
 

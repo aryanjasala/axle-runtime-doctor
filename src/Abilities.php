@@ -112,7 +112,7 @@ final class Abilities implements Service {
 	}
 
 	/**
-	 * Registers the category.
+	 * Registers the Axle Runtime Doctor category the abilities belong to.
 	 */
 	public function register_category(): void {
 		if ( ! function_exists( 'wp_register_ability_category' ) ) {
@@ -138,7 +138,7 @@ final class Abilities implements Service {
 	}
 
 	/**
-	 * Registers the abilities.
+	 * Registers the 10 abilities, from run-checks to enable-autoload.
 	 */
 	public function register_abilities(): void {
 		$report   = $this->report_schema();
@@ -482,7 +482,7 @@ final class Abilities implements Service {
 	}
 
 	/**
-	 * Runs checks.
+	 * Runs the checks the run-checks ability asks for and returns the report.
 	 *
 	 * @param array|null $input checks, group.
 	 * @return array
