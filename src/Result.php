@@ -122,7 +122,7 @@ final class Result {
 	}
 
 	/**
-	 * Label for a status.
+	 * The label for a status: Critical, Recommended, Good or Info.
 	 *
 	 * @param string $status A status.
 	 * @return string

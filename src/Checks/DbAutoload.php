@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 final class DbAutoload extends BaseCheck {
 
 	/**
-	 * ID.
+	 * The check's unique ID.
 	 *
 	 * @return string
 	 */
@@ -26,7 +26,7 @@ final class DbAutoload extends BaseCheck {
 	}
 
 	/**
-	 * Group.
+	 * The group the check is listed under.
 	 *
 	 * @return string
 	 */
@@ -35,7 +35,7 @@ final class DbAutoload extends BaseCheck {
 	}
 
 	/**
-	 * Name.
+	 * The check's name on the screen.
 	 *
 	 * @return string
 	 */

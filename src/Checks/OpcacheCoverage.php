@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 final class OpcacheCoverage extends BaseCheck {
 
 	/**
-	 * ID.
+	 * The check's unique ID.
 	 *
 	 * @return string
 	 */
@@ -29,7 +29,7 @@ final class OpcacheCoverage extends BaseCheck {
 	}
 
 	/**
-	 * Group.
+	 * The group the check is listed under.
 	 *
 	 * @return string
 	 */
@@ -38,7 +38,7 @@ final class OpcacheCoverage extends BaseCheck {
 	}
 
 	/**
-	 * Name.
+	 * The check's name on the screen.
 	 *
 	 * @return string
 	 */

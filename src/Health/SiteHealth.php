@@ -90,7 +90,7 @@ final class SiteHealth implements Service {
 	}
 
 	/**
-	 * Adds the tests.
+	 * Adds the checks listed in tests() to Site Health.
 	 *
 	 * @param array $tests Site Health tests.
 	 * @return array

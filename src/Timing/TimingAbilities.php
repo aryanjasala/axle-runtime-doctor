@@ -56,7 +56,7 @@ final class TimingAbilities implements Service {
 	}
 
 	/**
-	 * Registers the abilities.
+	 * Registers the get-timings, run-timing and confirm-update abilities.
 	 */
 	public function register_abilities(): void {
 		$timing = array(
