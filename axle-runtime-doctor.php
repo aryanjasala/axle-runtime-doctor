@@ -3,7 +3,7 @@
  * Plugin Name:       Axle Runtime Doctor
  * Plugin URI:        https://wordpress.org/plugins/axle-runtime-doctor/
  * Description:       Checks the server WordPress runs on, from inside a real web request: OPcache coverage and memory, the object cache, the PHP branch and limits, autoloaded options, cron, loopback, files and the database. Each problem comes with the fix for your host and a support ticket to paste.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Aryan Jasala
@@ -19,7 +19,7 @@ namespace AryanX\Axle\RuntimeDoctor;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '1.0.0';
+const VERSION     = '1.0.1';
 const PLUGIN_FILE = __FILE__;
 
 // PSR-4: AryanX\Axle\RuntimeDoctor\Foo\Bar lives in src/Foo/Bar.php.
