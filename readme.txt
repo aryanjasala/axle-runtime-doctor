@@ -88,7 +88,7 @@ The checks run once a day and keep the last 30 snapshots. Compare, "With another
 `wp axle-runtime-doctor slow-queries`
 `wp axle-runtime-doctor timing [run|list]`
 `wp axle-runtime-doctor updates`
-`wp axle-runtime-doctor confirm <update-id>`
+`wp axle-runtime-doctor confirm <update-id> [--page=<url>]`
 `wp axle-runtime-doctor page-cache [--stored]`
 `wp axle-runtime-doctor autoload <off|on> <option>...`
 `wp axle-runtime-doctor export --file=production.json`

@@ -102,6 +102,15 @@ test.describe( 'Which update made the site slower', () => {
 		const unknown = h.wpRun( 'axle-runtime-doctor', 'confirm', 'nosuchid' );
 		expect( unknown.status ).toBe( 1 );
 		expect( unknown.stderr ).toContain( 'not a plugin that is active now' );
+
+		// --page picks the page. WP-CLI keeps --url for itself, so that flag never reached the command.
+		const picked = `${ wp( 'option', 'get', 'home' ).replace( /\/$/, '' ) }/?ard-e2e=page`;
+		const onPage = JSON.parse( h.wpRun( 'axle-runtime-doctor', 'confirm', updates[ 0 ].id, `--page=${ picked }`, '--format=json' ).stdout );
+		expect( onPage[ 0 ] ).toMatchObject( { plugin: 'Slow Fixture' } );
+		expect( json( 'option', 'get', 'axle_runtime_doctor_confirmations', '--format=json' )[ updates[ 0 ].id ].url ).toBe( picked );
+		const outside = h.wpRun( 'axle-runtime-doctor', 'confirm', updates[ 0 ].id, '--page=https://example.org/' );
+		expect( outside.status ).toBe( 1 );
+		expect( outside.stderr ).toContain( 'not a page of this site' );
 	} );
 
 	test( 'a plugin that is not the cause is cleared', () => {

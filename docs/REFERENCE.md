@@ -266,7 +266,7 @@ wp axle-runtime-doctor report [--status=<statuses>] [--format=<format>]
 wp axle-runtime-doctor history [--format=<format>]
 wp axle-runtime-doctor timing [run|list] [--format=<format>]
 wp axle-runtime-doctor updates [--format=<format>]
-wp axle-runtime-doctor confirm <update-id> [--url=<url>] [--format=<format>]
+wp axle-runtime-doctor confirm <update-id> [--page=<url>] [--format=<format>]
 wp axle-runtime-doctor slow-queries [--limit=<n>] [--format=<format>]
 wp axle-runtime-doctor page-cache [--stored] [--fields=<fields>] [--format=<format>]
 wp axle-runtime-doctor fix <check-id> [--host=<host>] [--format=text|json]
@@ -285,6 +285,8 @@ wp axle-runtime-doctor settings [--host=<host>] [--sampling=on|off] [--sample-ra
 `check` runs through the web server and exits with 1 when a check is critical. A full run (no IDs, no group) is stored as a snapshot.
 
 `page-cache` runs the test and prints a row per page and the findings. `--stored` shows the last test instead.
+
+`confirm --page` takes the full URL of a page of this site; without it, the page the update made slowest, or the home page. It used to be called `--url`, and that never worked: WP-CLI keeps `--url` for itself to pick the site, which matters on multisite. The command never saw the value, so it always loaded the default page. Keep using `--url` to pick the site, and `--page` to pick the page.
 
 `export` prints or writes the portable report of the latest run, and runs the checks first when there is none or with `--fresh`. `compare` takes a file from another site or the id of a kept report, lists what differs, and exits with 1 when something does, so a script can notice.
 

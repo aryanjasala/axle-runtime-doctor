@@ -400,8 +400,8 @@ final class Command {
 	 * <update-id>
 	 * : An ID from `wp axle-runtime-doctor updates`.
 	 *
-	 * [--url=<url>]
-	 * : A page of this site. Default: the page that got slowest, or the home page.
+	 * [--page=<url>]
+	 * : The full URL of a page of this site. Default: the page that got slowest, or the home page. Not --url: WP-CLI keeps that flag to pick the site.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -417,7 +417,7 @@ final class Command {
 	 * @param array $assoc_args Options.
 	 */
 	public function confirm( $args, $assoc_args ): void {
-		$result = $this->confirm->run( (string) $args[0], (string) ( $assoc_args['url'] ?? '' ) );
+		$result = $this->confirm->run( (string) $args[0], (string) ( $assoc_args['page'] ?? '' ) );
 		if ( is_wp_error( $result ) ) {
 			WP_CLI::error( $result->get_error_message() );
 		}
