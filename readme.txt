@@ -4,7 +4,7 @@ Tags: opcache, object cache, performance, site health, server
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,6 +163,9 @@ Its settings, the last 30 snapshots (status and value per check), the latest ful
 6. Which update made the site slower: the timeline, the sentence naming the update, and Confirm it.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: wrap long code values on small screens and prefix the UI asset handles
 
 = 1.0.1 =
 * Fix: pick the page for WP-CLI confirm with --page
