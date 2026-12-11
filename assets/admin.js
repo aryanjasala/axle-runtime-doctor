@@ -106,7 +106,7 @@
 			field.select();
 			try {
 				document.execCommand( 'copy' );
-			} catch ( error ) {
+			} catch {
 				// Selected for a manual copy.
 			}
 			done();
@@ -116,10 +116,10 @@
 	// In-place confirm: the Remove button opens the panel, Keep it closes it and gives focus back.
 	function toggleConfirm( id, open ) {
 		const panel = document.getElementById( id );
-		const opener = document.querySelector( '[data-ard-confirm="' + id + '"]' );
 		if ( ! panel ) {
 			return;
 		}
+		const opener = document.querySelector( '[data-ard-confirm="' + id + '"]' );
 		panel.hidden = ! open;
 		if ( opener ) {
 			opener.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
