@@ -1071,7 +1071,8 @@ final class Page implements Service {
 	 */
 	public function handle_dismiss(): void {
 		self::verify( 'axle_runtime_doctor_dismiss' );
-		$this->alerts->dismiss();
+		$notice = $this->alerts->notice();
+		Notice::dismiss_for( get_current_user_id(), (int) ( $notice['time'] ?? 0 ) );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : self::url() );
 		exit;
 	}
