@@ -142,6 +142,8 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_loopback_url` | `( string $url )`. Where loopback requests go. Default: the home URL |
 | `axle_runtime_doctor_option_owner` | `( array $owner, string $name )`. The owner of an autoloaded option: `label`, `status` (`core`, `active`, `inactive`, `theme`, `unknown`) |
 | `axle_runtime_doctor_autoload_top` | `( int $count )`. How many of the biggest autoloaded options are listed. Default 20 |
+| `axle_runtime_doctor_notice_screens` | `( string[] $screens )`. Screen IDs that show the regression notice. Default: the Runtime Doctor screen, Dashboard and Plugins |
+| `axle_runtime_doctor_slow_query_budget` | `( int $seconds )`. Seconds the slow query check may spend loading key pages. Default 60, or half of `max_execution_time` when lower. Pages left over are listed as skipped |
 | `axle_runtime_doctor_scan_limit` | `( int $limit )`. Files the PHP-in-uploads scan looks at. Default 20,000 |
 | `axle_runtime_doctor_environment` | `( array $settings )`. The settings a report carries for comparing: key => `label`, `group`, `value`. Keep them free of secrets, paths and hostnames |
 | `axle_runtime_doctor_export_report` | `( array $document, array $report )`. The portable report before it is exported |

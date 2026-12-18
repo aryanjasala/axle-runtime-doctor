@@ -7,6 +7,7 @@
 
 namespace AryanX\Axle\RuntimeDoctor\Tests\Unit;
 
+use AryanX\Axle\RuntimeDoctor\Admin\Notice;
 use AryanX\Axle\RuntimeDoctor\Alerts;
 use AryanX\Axle\RuntimeDoctor\Autoload;
 use AryanX\Axle\RuntimeDoctor\Checks\Check;
@@ -179,6 +180,25 @@ final class RunnerHistoryTest extends DoctorTestCase {
 
 		$this->assertSame( 'Connection refused', $report['probe_error'] );
 		$this->assertSame( 'cli', $report['sapi'] );
+		$this->assertArrayNotHasKey( Alerts::NOTICE, $this->options );
+		$this->assertArrayNotHasKey( History::SNAPSHOTS, $this->options, 'A CLI fallback report is not saved as a snapshot' );
+	}
+
+	public function test_regressions_skip_a_cli_snapshot_full_of_info(): void {
+		$web = array(
+			'time'    => 1,
+			'sapi'    => 'web',
+			'results' => array( 'web' => array( 'status' => 'good', 'value' => '' ) ),
+		);
+		$cli = array(
+			'time'    => 2,
+			'sapi'    => 'cli',
+			'results' => array( 'web' => array( 'status' => 'info', 'value' => '' ) ),
+		);
+
+		$this->assertSame( $web, History::last_comparable( array( $web, $cli ) ) );
+		$this->assertNull( History::last_comparable( array( $cli ) ) );
+		$this->assertNull( History::last_comparable( array() ) );
 	}
 
 	public function test_run_from_wp_cli_uses_the_probe_report(): void {
@@ -283,6 +303,28 @@ final class RunnerHistoryTest extends DoctorTestCase {
 		$this->assertNotNull( $alerts->notice() );
 		$alerts->dismiss();
 		$this->assertNull( $alerts->notice() );
+	}
+
+	public function test_notice_is_dismissed_per_person(): void {
+		$meta = array();
+		Functions\when( 'get_user_meta' )->alias(
+			static function ( $user, $key ) use ( &$meta ) {
+				return $meta[ $user ][ $key ] ?? '';
+			}
+		);
+		Functions\when( 'update_user_meta' )->alias(
+			static function ( $user, $key, $value ) use ( &$meta ) {
+				$meta[ $user ][ $key ] = $value;
+				return true;
+			}
+		);
+		$raised = time() - 100;
+
+		$this->assertFalse( Notice::dismissed_by( 1, $raised ) );
+		Notice::dismiss_for( 1, $raised );
+		$this->assertTrue( Notice::dismissed_by( 1, $raised ), 'Hidden for the person who dismissed it' );
+		$this->assertFalse( Notice::dismissed_by( 2, $raised ), 'Still shown to the other admins' );
+		$this->assertFalse( Notice::dismissed_by( 1, time() + 100 ), 'A newer alert shows again' );
 	}
 
 	public function test_registry_filter_can_remove_and_replace_checks(): void {
