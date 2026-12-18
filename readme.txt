@@ -28,7 +28,8 @@ Part of [Axle](https://axlewp.com/) by AryanX, a family of free plugins for runn
 * **Database**: the 20 biggest autoloaded options with their owner, autoloaded transients, options of inactive plugins, slow queries on your key pages, MyISAM tables, the largest tables, tables without a primary key, and the end of life of your MySQL or MariaDB release.
 * **Cron and loopback**: whether a real cron runs events when WP-Cron is off, duplicate events, events nothing handles, loopback speed and whether it goes out through a CDN or firewall.
 * **Page cache**: whether a cache answers a visitor, and what stops it (see below).
-* **Page timing**: the server time of your key pages over time, matched to updates (see below).
+* **Page timing**: the server time of your key pages over time, matched to updates, and to PHP, web server, object cache and OPcache changes (see below).
+* **Cron lag**: how late WP-Cron ran events over the last day, and the hooks that waited longest.
 * **Files**: wp-config.php readable by everyone, PHP files in uploads, PHP running as a different user from the file owner, wp-content not writable, and free disk space.
 
 = Real values, not WP-CLI's =
@@ -37,7 +38,7 @@ WP-CLI runs a different PHP from the one your visitors get: OPcache is usually o
 
 = A fix for your host =
 
-The plugin guesses your host from constants, environment variables, paths and the web server, shows the evidence, and lets you correct it. Every problem has the setting to change, where to change it on that host (WP Engine, Pressable, Kinsta, WordPress.com, WordPress VIP, Pantheon, GoDaddy, Flywheel, SiteGround, Cloudways, Hostinger, cPanel, Plesk, nginx, Apache), and a support ticket with your measured values, ready to paste.
+The plugin guesses your host from constants, environment variables, paths and the web server, shows the evidence, and lets you correct it. Every problem has the setting to change, where to change it on that host (WP Engine, Pressable, Kinsta, WordPress.com, WordPress VIP, Pantheon, GoDaddy, Flywheel, SiteGround, Cloudways, Hostinger, cPanel, Plesk, nginx, Apache), and a support ticket with your measured values, ready to paste. For settings PHP can change, the exact lines for your setup (the PHP configuration, .user.ini, .htaccess or Nginx), the value to roll back to, and a button to test again once you applied them.
 
 = Compare two sites =
 

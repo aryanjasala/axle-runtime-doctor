@@ -159,6 +159,7 @@ final class Page implements Service {
 		add_action( 'admin_post_axle_runtime_doctor_settings', array( $this, 'handle_settings' ) );
 		add_action( 'admin_post_axle_runtime_doctor_autoload', array( $this, 'handle_autoload' ) );
 		add_action( 'admin_post_axle_runtime_doctor_dismiss', array( $this, 'handle_dismiss' ) );
+		add_action( 'admin_post_axle_runtime_doctor_recheck', array( $this, 'handle_recheck' ) );
 		add_action( 'admin_post_axle_runtime_doctor_autoload_undo', array( $this, 'handle_autoload_undo' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( PLUGIN_FILE ), array( $this, 'action_links' ) );
 		add_filter( 'network_admin_plugin_action_links_' . plugin_basename( PLUGIN_FILE ), array( $this, 'network_action_links' ) );
@@ -470,6 +471,9 @@ final class Page implements Service {
 			'dismissed' => array( 'success', __( 'Notice dismissed.', 'axle-runtime-doctor' ) ),
 			'loader'    => array( 'error', __( 'Settings saved, but Confirm it stays off: the must-use plugins folder is not writable, or a file of another name is in the way.', 'axle-runtime-doctor' ) ),
 		);
+		if ( 'rechecked' === $message ) {
+			$messages['rechecked'] = $this->recheck_message();
+		}
 		if ( isset( $messages[ $message ] ) ) {
 			$undo = '';
 			if ( 'autoload' === $message && '' !== $option ) {
@@ -488,6 +492,28 @@ final class Page implements Service {
 			}
 			printf( '<div class="notice notice-%1$s is-dismissible ard-notice" role="status"><p>%2$s%3$s</p></div>', esc_attr( $messages[ $message ][0] ), esc_html( $messages[ $message ][1] ), $undo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 		}
+	}
+
+	/**
+	 * What the check says after "Test again".
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function recheck_message(): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		$id     = isset( $_GET['ard-check'] ) ? sanitize_key( wp_unslash( $_GET['ard-check'] ) ) : '';
+		$report = $this->history->latest();
+		$result = $report['results'][ $id ] ?? null;
+		if ( ! is_array( $result ) ) {
+			return array( 'success', __( 'Checked again.', 'axle-runtime-doctor' ) );
+		}
+		$good = Result::GOOD === ( $result['status'] ?? '' );
+
+		return array(
+			$good ? 'success' : 'warning',
+			/* translators: 1: check name, 2: what it says now. */
+			sprintf( __( '%1$s, checked again: %2$s. If you changed a PHP file, restart PHP first so it is read.', 'axle-runtime-doctor' ), (string) ( $result['label'] ?? $id ), (string) ( $result['summary'] ?? '' ) ),
+		);
 	}
 
 	/**
@@ -1062,6 +1088,33 @@ final class Page implements Service {
 			array(
 				'ard-message' => $done['changed'] ? 'restored' : 'unchanged',
 				'ard-option'  => rawurlencode( $option ),
+			)
+		);
+	}
+
+	/**
+	 * Runs one check again, after the person applied a setting.
+	 */
+	public function handle_recheck(): void {
+		self::verify( 'axle_runtime_doctor_recheck' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in self::verify().
+		$id = isset( $_POST['check'] ) ? sanitize_key( wp_unslash( $_POST['check'] ) ) : '';
+		if ( '' === $id || ! $this->registry->get( $id ) ) {
+			self::back( 'checks', array() );
+		}
+		$this->refresh( $id );
+
+		/**
+		 * Fires after a check was run again by hand, so the fix can be confirmed.
+		 *
+		 * @param string $id Check ID.
+		 */
+		do_action( 'axle_runtime_doctor_check_retested', $id );
+		self::back(
+			'checks',
+			array(
+				'ard-message' => 'rechecked',
+				'ard-check'   => $id,
 			)
 		);
 	}

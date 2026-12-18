@@ -63,6 +63,20 @@ It is written only when you turn **Confirm it** on in the settings (or run `wp a
 
 It does nothing unless the request is a GET on the front end and carries a 40 character token in the `X-Axle-Runtime-Doctor-Probe` header that matches a row this plugin wrote less than 60 seconds ago. The row is deleted as the request starts, so a token works once. No token, a wrong token, a used or expired token, a row that cannot be read: every plugin loads. It never leaves out Runtime Doctor itself. Visitors cannot get a token: only an administrator's action, WP-CLI or an ability makes one, and only for one request.
 
+## Cron lag
+
+WP-Cron runs when a visitor loads a page, so a quiet site runs events late and a blocked loopback runs none. On every WP-Cron request the plugin compares the events that were already due with the time now, and adds the lag to an hour bucket in one option. Nothing is written on front-end requests, and a cron run with nothing due writes at most every 15 minutes. There is no table.
+
+The **Cron lag** check reads the last 24 hours: "WP-Cron ran events 14 minutes late on average; 3 events waited over 60 minutes", with the hooks that waited longest. It is critical when events are due and cron has not been seen for an hour. `wp axle-runtime-doctor cron-lag` prints the same for any number of hours.
+
+## Changes on the timeline
+
+The timeline holds more than updates. Each time the checks or the timing run in a web request, the plugin compares PHP, the web server, the object cache drop-in and the OPcache start time with the last look, and logs a difference as an entry: "PHP changed from 8.2.1 to 8.3.0", "OPcache restarted". The first look only sets the baseline, and one marker is logged at most once an hour, so a server that flaps does not fill the log. They count as changes for the "after ..." text of a slowdown, and the slowdown email adds one careful sentence on the likely cause: a change that touches every request is named first, a single update is named when it is alone, and the email says plainly that timing cannot prove a cause. The regression email lists the changes logged since the last run.
+
+## Settings to apply
+
+For a check that a PHP setting fixes (OPcache enable, memory, strings and file slots, `memory_limit`, `max_execution_time`, `max_input_vars`, `post_max_size`, `display_errors`), the fix card shows the setting now, the new value and the value to roll back to, and one snippet per place that can hold it: the PHP configuration, `.user.ini`, `.htaccess` (Apache module only) and Nginx `fastcgi_param`. A setting PHP only reads from its configuration is left out of the places that cannot hold it. Hosts that do not allow changes (WP Engine, Pressable, WordPress.com, VIP, Pantheon, Flywheel) get the words for support instead, and panel hosts (cPanel, Plesk, Hostinger, SiteGround, Cloudways, Kinsta) name the panel page. **Test again after you applied it** runs the check again and each row says whether the value changed. The per-host data is in `data/snippets.json`.
+
 ## Checks
 
 | ID | Group | Critical when | Recommended when |
@@ -95,6 +109,7 @@ It does nothing unless the request is a GET on the front end and carries a 40 ch
 | `db_version` | Database | end of life passed | end of life within 6 months |
 | `cron_mode` | Cron and loopback | `DISABLE_WP_CRON` and the oldest due event over 15 minutes late | events late with WP-Cron |
 | `cron_events` | Cron and loopback | | duplicate events (info: events nothing handles) |
+| `cron_lag` | Cron and loopback | events due and cron not seen for an hour | events waited over an hour, or 15 minutes on average |
 | `loopback` | Cron and loopback | a firewall challenge | through a CDN or firewall, or over 1,000 ms |
 | `page_cache` | Page cache | a cache is in place and every page skips it | some pages skip it, a cache did not answer the second request, or cookies and headers would stop a cache that was not detected (inferred) |
 | `fs_config` | Filesystem | | `wp-config.php` readable by everyone |
@@ -165,6 +180,13 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_timing_delay` | `( int $seconds, string $source )`. Wait after an update before timing. Default 45 |
 | `axle_runtime_doctor_timing_min_gap` | `( int $seconds )`. Least time between two timings started by Smoke Test. Default 300 |
 | `axle_runtime_doctor_timings_to_keep` | `( int $keep )`. Timing runs kept. Default 60 |
+| `axle_runtime_doctor_cron_lag_threshold` | `( int $seconds )`. How long an event may wait before the lag report counts it as late. Default 3600, 60 to 86400 |
+| `axle_runtime_doctor_cron_lag_hours_to_keep` | `( int $hours )`. Hours of cron lag kept. Default 168, 24 to 720 |
+| `axle_runtime_doctor_cron_lag_hooks_per_hour` | `( int $count )`. Hooks named per hour of cron lag. Default 10, 3 to 50 |
+| `axle_runtime_doctor_markers` | `( array $markers )`. What is remembered about the server between runs to log a change: `php`, `server`, `object_cache`, `opcache`. Remove a key to stop watching it |
+| `axle_runtime_doctor_likely_cause` | `( string $text, array $window )`. The careful sentence that names the likely cause of a slowdown in the email |
+| `axle_runtime_doctor_snippet_directives` | `( array $directives, string $check, array $result )`. The PHP settings suggested for a check: setting => value |
+| `axle_runtime_doctor_snippet_plan` | `( array $plan, array $result, array $host )`. The structured fix: `policy` (`files`, `panel`, `support`), `directives`, `targets`, `note`, `panel`, `restart` |
 | `axle_runtime_doctor_updates_to_keep` | `( int $keep )`. Updates kept in the log. Default 100 |
 | `axle_runtime_doctor_update_event` | `( array $event )`. An update before it is logged. Return an empty value to leave it out |
 | `axle_runtime_doctor_slowdown_message` | `( array $email, array $slowdowns, array $run )`. The email sent when a page got slower |
@@ -199,6 +221,8 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_timing_finished` | `( array $run )`. After the run is stored |
 | `axle_runtime_doctor_slowdown_detected` | `( array $row, array $run )`. A page got slower. `$row` has `label`, `before`, `after`, `delta`, `percent`, `updates` and `summary` |
 | `axle_runtime_doctor_slowdown_alert_sent` | `( string[] $recipients, array $slowdowns, bool $sent )`. After the slowdown email |
+| `axle_runtime_doctor_cron_lag_recorded` | `( int $hour, array $bucket )`. The lag of a WP-Cron run was added to its hour. `$bucket` has `runs`, `events`, `sum`, `max`, `late` and `hooks` |
+| `axle_runtime_doctor_check_retested` | `( string $id )`. A check was run again by hand with Test again |
 | `axle_runtime_doctor_update_recorded` | `( array $event )`. An update was logged |
 | `axle_runtime_doctor_confirm_started` | `( array $event, string $url )`. Before a page is loaded without a plugin |
 | `axle_runtime_doctor_confirmed` | `( array $result, array $event )`. After it, with the two times and the verdict |
@@ -267,6 +291,7 @@ wp axle-runtime-doctor check [<check-id>...] [--group=<group>] [--status=<status
 wp axle-runtime-doctor report [--status=<statuses>] [--format=<format>]
 wp axle-runtime-doctor history [--format=<format>]
 wp axle-runtime-doctor timing [run|list] [--format=<format>]
+wp axle-runtime-doctor cron-lag [--hours=<hours>] [--format=<format>]
 wp axle-runtime-doctor updates [--format=<format>]
 wp axle-runtime-doctor confirm <update-id> [--page=<url>] [--format=<format>]
 wp axle-runtime-doctor slow-queries [--limit=<n>] [--format=<format>]
@@ -304,6 +329,8 @@ wp axle-runtime-doctor settings [--host=<host>] [--sampling=on|off] [--sample-ra
 | `axle_runtime_doctor_notice` | The open regression notice |
 | `axle_runtime_doctor_imports` | Reports kept from other sites: name, date, how they came, and the clean report. Up to 10 |
 | `axle_runtime_doctor_page_cache` | The last page cache test: per page the verdict of the headers, cookie names (never values), what stops a cache and the trace. Per site on multisite |
+| `axle_runtime_doctor_cron_lag` | Hour buckets of cron lag, one entry per hour for 7 days: runs, events, total and longest wait, late events and the hooks behind them |
+| `axle_runtime_doctor_markers` | What the server looked like at the last run (PHP version, web server, object cache drop-in, OPcache start time), to log a change |
 | `axle_runtime_doctor_updates` | The last 100 updates (plugins, themes, core, deploys): name, versions before and after, time |
 | `axle_runtime_doctor_timings` | The last 60 timing runs: per page the median, the samples, the status, and the updates in between |
 | `axle_runtime_doctor_confirmations` | The last result of Confirm it for each update, up to 50 |
