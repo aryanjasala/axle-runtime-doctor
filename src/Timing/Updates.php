@@ -215,7 +215,7 @@ final class Updates implements Service {
 		/**
 		 * Filters an update before it is logged. Return an empty value to leave it out.
 		 *
-		 * @param array $event id, time, type (plugin, theme, core or deploy), slug, file, name, from, to, source.
+		 * @param array $event id, time, type (plugin, theme, core, deploy, php, server, object_cache or opcache), slug, file, name, from, to, source.
 		 */
 		$event = (array) apply_filters( 'axle_runtime_doctor_update_event', $event );
 		if ( empty( $event['type'] ) ) {
@@ -307,8 +307,12 @@ final class Updates implements Service {
 		$name = (string) ( $event['name'] ?? '' );
 		$from = (string) ( $event['from'] ?? '' );
 		$to   = (string) ( $event['to'] ?? '' );
-		if ( 'deploy' === ( $event['type'] ?? '' ) ) {
+		if ( in_array( $event['type'] ?? '', array( 'deploy', 'opcache' ), true ) ) {
 			return $name;
+		}
+		if ( Markers::is_server_change( (string) ( $event['type'] ?? '' ) ) ) {
+			/* translators: 1: what changed, such as PHP, 2: value before, 3: value after. */
+			return sprintf( __( '%1$s changed from %2$s to %3$s', 'axle-runtime-doctor' ), $name, '' !== $from ? $from : __( 'nothing', 'axle-runtime-doctor' ), '' !== $to ? $to : __( 'nothing', 'axle-runtime-doctor' ) );
 		}
 		if ( '' !== $from && '' !== $to && $from !== $to ) {
 			/* translators: 1: plugin, theme or core name, 2: version before, 3: version after. */

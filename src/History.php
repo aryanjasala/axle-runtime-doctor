@@ -91,7 +91,7 @@ final class History {
 			do_action( 'axle_runtime_doctor_regression_detected', $regression['id'], $regression['before'], $regression['after'], $report['results'][ $regression['id'] ] );
 		}
 		if ( $regressions ) {
-			$this->alerts->send( $regressions, $report );
+			$this->alerts->send( $regressions, $report, $previous ? (int) ( $previous['time'] ?? 0 ) : 0 );
 		}
 
 		return $regressions;

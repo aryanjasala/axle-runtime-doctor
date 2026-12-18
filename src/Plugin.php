@@ -19,6 +19,7 @@ use AryanX\Axle\RuntimeDoctor\Compare\Library;
 use AryanX\Axle\RuntimeDoctor\Health\SiteHealth;
 use AryanX\Axle\RuntimeDoctor\Timing\Confirm;
 use AryanX\Axle\RuntimeDoctor\Timing\Loader;
+use AryanX\Axle\RuntimeDoctor\Timing\Markers;
 use AryanX\Axle\RuntimeDoctor\Timing\TimingAbilities;
 use AryanX\Axle\RuntimeDoctor\Timing\Timings;
 use AryanX\Axle\RuntimeDoctor\Timing\Updates;
@@ -207,6 +208,7 @@ final class Plugin {
 		$cache    = new PageCachePanel( $this->fixes, $this->hosts );
 		$confirm  = new Confirm( $this->settings );
 		$timeline = new TimelinePanel( $this->timings, $confirm, $this->settings );
+		$updates  = new Updates( $this->timings );
 		$services = array(
 			new Probe(),
 			new CronLag(),
@@ -218,7 +220,8 @@ final class Plugin {
 			$cache,
 			$timeline,
 			$this->timings,
-			new Updates( $this->timings ),
+			$updates,
+			new Markers( $updates ),
 			new Loader( $this->settings ),
 			new TimingAbilities( $this->timings, $confirm ),
 			new Direct( $this->runner, $this->history ),
