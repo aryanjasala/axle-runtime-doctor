@@ -209,6 +209,7 @@ final class Plugin {
 		$timeline = new TimelinePanel( $this->timings, $confirm, $this->settings );
 		$services = array(
 			new Probe(),
+			new CronLag(),
 			$this->sampler,
 			new Rest( $this->runner, $this->history ),
 			new Scheduler( $this->runner, $this->timings ),

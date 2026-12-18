@@ -715,6 +715,15 @@ final class Facts {
 	}
 
 	/**
+	 * How late WP-Cron ran events over the last day.
+	 *
+	 * @return array
+	 */
+	private function fact_cron_lag(): array {
+		return CronLag::summary( 24 );
+	}
+
+	/**
 	 * The site calling itself: time, status and what it passed through.
 	 *
 	 * @return array ok, ms, status, cdn, challenge, error, blocked_external.
