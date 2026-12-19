@@ -273,3 +273,20 @@ tr.ard-regressed td {
 .ard-wrap .axle-scroll {
 	position: relative;
 }
+
+.ard-snippet-title {
+	margin: 16px 0 6px;
+}
+
+.ard-snippet-table code {
+	word-break: break-word;
+}
+
+.ard-rollback {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.ard-recheck {
+	margin-top: 12px;
+}
