@@ -13,7 +13,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function axle_runtime_doctor_uninstall_site(): void {
 	global $wpdb;
 
-	foreach ( array( 'axle_runtime_doctor_settings', 'axle_runtime_doctor_snapshots', 'axle_runtime_doctor_report', 'axle_runtime_doctor_samples', 'axle_runtime_doctor_php_releases', 'axle_runtime_doctor_notice', 'axle_runtime_doctor_imports', 'axle_runtime_doctor_page_cache', 'axle_runtime_doctor_updates', 'axle_runtime_doctor_timings', 'axle_runtime_doctor_confirmations', 'axle_runtime_doctor_timing_lock' ) as $axle_runtime_doctor_option ) {
+	foreach ( array( 'axle_runtime_doctor_settings', 'axle_runtime_doctor_snapshots', 'axle_runtime_doctor_report', 'axle_runtime_doctor_samples', 'axle_runtime_doctor_php_releases', 'axle_runtime_doctor_notice', 'axle_runtime_doctor_imports', 'axle_runtime_doctor_page_cache', 'axle_runtime_doctor_updates', 'axle_runtime_doctor_timings', 'axle_runtime_doctor_confirmations', 'axle_runtime_doctor_timing_lock', 'axle_runtime_doctor_cron_lag', 'axle_runtime_doctor_markers' ) as $axle_runtime_doctor_option ) {
 		delete_option( $axle_runtime_doctor_option );
 	}
 	delete_transient( 'axle_runtime_doctor_php_files' );
@@ -44,7 +44,7 @@ delete_metadata( 'user', 0, 'axle_runtime_doctor_cache_state', '', true );
 delete_metadata( 'user', 0, 'axle_runtime_doctor_timeline_flash', '', true );
 
 if ( is_multisite() ) {
-	foreach ( array( 'axle_runtime_doctor_settings', 'axle_runtime_doctor_snapshots', 'axle_runtime_doctor_report', 'axle_runtime_doctor_samples', 'axle_runtime_doctor_php_releases', 'axle_runtime_doctor_notice', 'axle_runtime_doctor_imports', 'axle_runtime_doctor_page_cache', 'axle_runtime_doctor_updates', 'axle_runtime_doctor_timings', 'axle_runtime_doctor_confirmations', 'axle_runtime_doctor_timing_lock' ) as $axle_runtime_doctor_option ) {
+	foreach ( array( 'axle_runtime_doctor_settings', 'axle_runtime_doctor_snapshots', 'axle_runtime_doctor_report', 'axle_runtime_doctor_samples', 'axle_runtime_doctor_php_releases', 'axle_runtime_doctor_notice', 'axle_runtime_doctor_imports', 'axle_runtime_doctor_page_cache', 'axle_runtime_doctor_updates', 'axle_runtime_doctor_timings', 'axle_runtime_doctor_confirmations', 'axle_runtime_doctor_timing_lock', 'axle_runtime_doctor_cron_lag', 'axle_runtime_doctor_markers' ) as $axle_runtime_doctor_option ) {
 		delete_site_option( $axle_runtime_doctor_option );
 	}
 

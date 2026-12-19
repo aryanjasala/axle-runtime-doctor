@@ -73,6 +73,7 @@ final class Registry {
 			new DbVersion(),
 			new CronMode(),
 			new CronEvents(),
+			new CronLag(),
 			new Loopback(),
 			new PageCache(),
 			new FsConfig(),
