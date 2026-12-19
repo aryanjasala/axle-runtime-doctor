@@ -236,6 +236,16 @@ final class ProbeAutoloadTest extends DoctorTestCase {
 		$this->assertSame( 'unknown', $autoload->owner( 'mystery_option' )['status'] );
 	}
 
+	public function test_loopback_skips_certificate_checks_only_for_local_hosts(): void {
+		$this->assertTrue( Probe::is_local_host( '127.0.0.1' ) );
+		$this->assertTrue( Probe::is_local_host( '10.0.0.5' ) );
+		$this->assertTrue( Probe::is_local_host( 'localhost' ) );
+		$this->assertTrue( Probe::is_local_host( 'wordpress' ) );
+		$this->assertTrue( Probe::is_local_host( 'site.test' ) );
+		$this->assertFalse( Probe::is_local_host( 'example.com' ) );
+		$this->assertFalse( Probe::is_local_host( '93.184.216.34' ) );
+	}
+
 	public function test_owner_of_options_from_leftovers(): void {
 		require_once dirname( __DIR__ ) . '/Stubs/leftovers.php';
 		Functions\when( 'get_plugins' )->justReturn( array() );
