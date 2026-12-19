@@ -28,7 +28,7 @@ test.describe( 'Axle Runtime Doctor: settings snippets', () => {
 
 		await page.goto( PAGE );
 		const card = page.locator( '#ard-check-php_memory .ard-fix' );
-		await card.locator( 'summary' ).click();
+		await card.locator( '> summary' ).click();
 		await expect( card.locator( '.ard-snippet-table' ) ).toContainText( 'memory_limit' );
 		await expect( card.locator( 'textarea.code' ).first() ).toHaveValue( /memory_limit = (256|512)M/ );
 
