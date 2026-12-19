@@ -10,6 +10,7 @@ namespace AryanX\Axle\RuntimeDoctor\Cli;
 use AryanX\Axle\RuntimeDoctor\Abilities;
 use AryanX\Axle\RuntimeDoctor\Autoload;
 use AryanX\Axle\RuntimeDoctor\Compare\Comparer;
+use AryanX\Axle\RuntimeDoctor\CronLag;
 use AryanX\Axle\RuntimeDoctor\Compare\Direct;
 use AryanX\Axle\RuntimeDoctor\Compare\Exporter;
 use AryanX\Axle\RuntimeDoctor\Compare\Importer;
@@ -44,6 +45,7 @@ defined( 'ABSPATH' ) || exit;
  *     wp axle-runtime-doctor check opcache_coverage --format=json
  *     wp axle-runtime-doctor check --group=opcache --status=critical,recommended
  *     wp axle-runtime-doctor fix opcache_coverage --host=pressable
+ *     wp axle-runtime-doctor cron-lag --hours=48
  *     wp axle-runtime-doctor autoload off my_big_option
  *     wp axle-runtime-doctor page-cache
  *     wp axle-runtime-doctor export --file=production.json
@@ -350,6 +352,59 @@ final class Command {
 			}
 		}
 		Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'run', 'time', 'source', 'page', 'ms', 'status', 'slower', 'updates' ) );
+	}
+
+	/**
+	 * Shows how late WP-Cron ran events: the average, the events that waited over an hour and the hooks behind them.
+	 *
+	 * The lag is recorded on each WP-Cron request, so a site that runs cron from a system cron job reports the
+	 * same numbers.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--hours=<hours>]
+	 * : Hours to look back, 1 to 720.
+	 * ---
+	 * default: 24
+	 * ---
+	 *
+	 * [--format=<format>]
+	 * : Output format.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - yaml
+	 * ---
+	 *
+	 * @subcommand cron-lag
+	 *
+	 * @param array $args       Unused.
+	 * @param array $assoc_args Options.
+	 */
+	public function cron_lag( $args, $assoc_args ): void {
+		unset( $args );
+		$summary = CronLag::summary( max( 1, min( 720, (int) ( $assoc_args['hours'] ?? 24 ) ) ) );
+		$format  = (string) ( $assoc_args['format'] ?? 'table' );
+		if ( 'table' !== $format ) {
+			WP_CLI::line( (string) wp_json_encode( $summary, JSON_PRETTY_PRINT ) );
+
+			return;
+		}
+
+		WP_CLI::line( CronLag::describe( $summary ) );
+		$rows = array();
+		foreach ( $summary['hooks'] as $row ) {
+			$rows[] = array(
+				'hook'        => $row['hook'],
+				'events'      => $row['events'],
+				'longest_min' => (int) round( $row['max'] / MINUTE_IN_SECONDS ),
+			);
+		}
+		if ( $rows ) {
+			Utils\format_items( 'table', $rows, array( 'hook', 'events', 'longest_min' ) );
+		}
 	}
 
 	/**
