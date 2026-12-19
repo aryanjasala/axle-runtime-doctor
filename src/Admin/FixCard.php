@@ -80,7 +80,11 @@ final class FixCard {
 		foreach ( Snippets::verify( $plan ) as $index => $row ) {
 			$was = (string) $plan['directives'][ $index ]['was'];
 			echo '<tr><td><code>' . esc_html( $row['key'] ) . '</code></td><td><code>' . esc_html( '' !== $row['now'] ? $row['now'] : __( '(empty)', 'axle-runtime-doctor' ) ) . '</code> ';
-			echo $row['applied'] ? '<span class="axle-badge axle-badge--good">' . esc_html__( 'Applied', 'axle-runtime-doctor' ) . '</span>' : '<span class="axle-badge axle-badge--warning">' . esc_html__( 'Not applied yet', 'axle-runtime-doctor' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup, escaped text.
+			if ( $row['applied'] ) {
+				echo '<span class="axle-badge axle-badge--good">' . esc_html__( 'Applied', 'axle-runtime-doctor' ) . '</span>';
+			} else {
+				echo '<span class="axle-badge axle-badge--warning">' . esc_html__( 'Not applied yet', 'axle-runtime-doctor' ) . '</span>';
+			}
 			echo '</td><td><code>' . esc_html( $row['value'] ) . '</code></td><td><code>' . esc_html( '' !== $was ? $was : __( '(remove the line)', 'axle-runtime-doctor' ) ) . '</code></td></tr>';
 		}
 		echo '</tbody></table></div>';
