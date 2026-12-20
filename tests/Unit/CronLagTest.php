@@ -71,6 +71,11 @@ final class CronLagTest extends DoctorTestCase {
 		$this->assertSame( 60, CronLag::threshold() );
 	}
 
+	public function test_hooks_per_hour_are_clamped_and_cap_the_stored_hooks(): void {
+		Filters\expectApplied( 'axle_runtime_doctor_cron_lag_hooks_per_hour' )->andReturn( 1 );
+		$this->assertSame( 3, CronLag::hooks_per_hour() );
+	}
+
 	public function test_the_sentence_names_minutes_and_late_events(): void {
 		$text = CronLag::describe(
 			array(
