@@ -12,6 +12,7 @@ use AryanX\Axle\RuntimeDoctor\Settings;
 use AryanX\Axle\RuntimeDoctor\Timing\Markers;
 use AryanX\Axle\RuntimeDoctor\Timing\Timings;
 use AryanX\Axle\RuntimeDoctor\Timing\Updates;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 
 final class MarkersTest extends DoctorTestCase {
@@ -84,5 +85,24 @@ final class MarkersTest extends DoctorTestCase {
 
 		$many = Timings::likely_cause( array( array( 'type' => 'plugin', 'name' => 'A', 'from' => '1', 'to' => '2' ), array( 'type' => 'plugin', 'name' => 'B', 'from' => '1', 'to' => '2' ) ) );
 		$this->assertStringContainsString( 'none can be named', $many );
+	}
+
+	public function test_the_cause_sentence_can_be_filtered(): void {
+		Filters\expectApplied( 'axle_runtime_doctor_likely_cause' )->once()->andReturn( 'Custom words' );
+		$this->assertSame( 'Custom words', Timings::likely_cause( array( array( 'type' => 'plugin', 'name' => 'A', 'from' => '1', 'to' => '2' ) ) ) );
+	}
+
+	public function test_the_watched_markers_can_be_filtered(): void {
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
+		Filters\expectApplied( 'axle_runtime_doctor_markers' )->once()->andReturnUsing(
+			static function ( $markers ) {
+				unset( $markers['server'] );
+
+				return $markers;
+			}
+		);
+
+		$this->assertArrayNotHasKey( 'server', Markers::current() );
 	}
 }
