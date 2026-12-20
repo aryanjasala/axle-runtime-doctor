@@ -138,4 +138,17 @@ final class SnippetsTest extends DoctorTestCase {
 		Filters\expectApplied( 'axle_runtime_doctor_snippet_directives' )->once()->andReturn( array( 'memory_limit' => '1G' ) );
 		$this->assertSame( array( 'memory_limit' => '1G' ), Snippets::directives( 'php_memory', array(), array( 'memory_limit' => '64M' ) ) );
 	}
+
+	public function test_the_plan_filter_can_change_the_plan(): void {
+		Filters\expectApplied( 'axle_runtime_doctor_snippet_plan' )->once()->andReturnUsing(
+			static function ( $plan ) {
+				$plan['note'] = 'Changed';
+
+				return $plan;
+			}
+		);
+		$plan = $this->plan( 'php_memory', array(), array( 'id' => 'kinsta', 'type' => 'panel' ), array( 'current' => array( 'memory_limit' => '64M' ) ) );
+
+		$this->assertSame( 'Changed', $plan['note'] );
+	}
 }
