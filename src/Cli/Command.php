@@ -388,7 +388,7 @@ final class Command {
 		$summary = CronLag::summary( max( 1, min( 720, (int) ( $assoc_args['hours'] ?? 24 ) ) ) );
 		$format  = (string) ( $assoc_args['format'] ?? 'table' );
 		if ( 'table' !== $format ) {
-			WP_CLI::line( (string) wp_json_encode( $summary, JSON_PRETTY_PRINT ) );
+			WP_CLI::print_value( $summary, array( 'format' => $format ) );
 
 			return;
 		}
