@@ -265,7 +265,7 @@ final class PageCachePanel implements Service {
 		echo '<button type="submit" class="button button-primary">' . esc_html( $scan ? __( 'Test again', 'axle-runtime-doctor' ) : __( 'Test the page cache', 'axle-runtime-doctor' ) ) . '</button> ';
 		echo '<span class="spinner" aria-hidden="true"></span><span class="ard-busy-text screen-reader-text" role="status"></span>';
 		if ( $scan ) {
-			echo '<span class="axle-muted">' . esc_html__( 'Last test:', 'axle-runtime-doctor' ) . ' ' . AxleUi::relative_time( (int) $scan['time'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in relative_time().
+			echo '<span class="axle-muted">' . esc_html__( 'Last test:', 'axle-runtime-doctor' ) . ' ' . wp_kses( AxleUi::relative_time( (int) $scan['time'] ), Html::allowed() ) . '</span>';
 		}
 		echo '</form>';
 		if ( ! $scan ) {

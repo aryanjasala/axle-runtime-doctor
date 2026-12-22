@@ -297,7 +297,7 @@ final class TimelinePanel implements Service {
 	private function timeline(): void {
 		echo '<h3>' . esc_html__( 'Timeline', 'axle-runtime-doctor' ) . '</h3><ol class="ard-timeline">';
 		foreach ( Timings::timeline() as $row ) {
-			echo '<li class="ard-tl ard-tl--' . esc_attr( (string) $row['kind'] ) . '"><span class="ard-tl-time">' . AxleUi::relative_time( (int) $row['time'] ) . '</span> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in relative_time().
+			echo '<li class="ard-tl ard-tl--' . esc_attr( (string) $row['kind'] ) . '"><span class="ard-tl-time">' . wp_kses( AxleUi::relative_time( (int) $row['time'] ), Html::allowed() ) . '</span> ';
 			if ( 'update' === $row['kind'] ) {
 				$event = (array) $row['update'];
 				echo '<span class="axle-badge axle-badge--info">' . esc_html( self::kind_label( (string) $event['type'] ) ) . '</span> ' . esc_html( Updates::describe( $event ) ) . ' ';
