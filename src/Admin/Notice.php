@@ -15,9 +15,9 @@ use AryanX\Axle\RuntimeDoctor\Settings;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows the checks that got worse on the plugin screen, the Dashboard and the
- * Plugins screen, to everyone who may open the screen, until each of them
- * dismisses it. Dismissing hides it for that person only.
+ * Shows the checks that got worse on the plugin screen, to everyone who may
+ * open the screen, until each of them dismisses it. Dismissing hides it for
+ * that person only. The axle_runtime_doctor_notice_screens filter adds screens.
  */
 final class Notice implements Service {
 
