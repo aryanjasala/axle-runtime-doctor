@@ -65,7 +65,7 @@ final class History {
 	 */
 	public function save( array $report ): array {
 		$snapshots = $this->all();
-		$previous  = $snapshots ? end( $snapshots ) : null;
+		$previous  = self::last_comparable( $snapshots );
 		$snapshot  = self::compact( $report );
 
 		$regressions = array();
@@ -95,6 +95,23 @@ final class History {
 		}
 
 		return $regressions;
+	}
+
+	/**
+	 * The newest snapshot a new report may be compared with: one that did not
+	 * come from WP-CLI, where every web only check is INFO.
+	 *
+	 * @param array[] $snapshots Snapshots, oldest first.
+	 * @return array|null
+	 */
+	public static function last_comparable( array $snapshots ): ?array {
+		for ( $i = count( $snapshots ) - 1; $i >= 0; $i-- ) {
+			if ( 'cli' !== ( $snapshots[ $i ]['sapi'] ?? 'web' ) ) {
+				return $snapshots[ $i ];
+			}
+		}
+
+		return null;
 	}
 
 	/**
