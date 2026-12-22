@@ -259,6 +259,28 @@ final class ProbeAutoloadTest extends DoctorTestCase {
 		$this->assertSame( 300, Facts::slow_query_budget() );
 	}
 
+	public function test_a_plugins_transient_belongs_to_the_plugin(): void {
+		Functions\when( 'get_plugins' )->justReturn( array( 'woocommerce/woocommerce.php' => array( 'Name' => 'WooCommerce' ) ) );
+		Functions\when( 'is_plugin_active' )->justReturn( true );
+		Functions\when( 'is_multisite' )->justReturn( false );
+		$autoload = new Autoload();
+
+		$this->assertSame( array( 'label' => 'WooCommerce', 'status' => 'active' ), $autoload->owner( '_transient_woocommerce_cache_x' ) );
+		$this->assertSame( 'WooCommerce', $autoload->owner( '_transient_timeout_woocommerce_cache_x' )['label'] );
+		$this->assertSame( 'core', $autoload->owner( '_site_transient_update_core' )['status'] );
+		$this->assertSame( 'core', $autoload->owner( '_transient_doing_cron' )['status'] );
+	}
+
+	public function test_loopback_skips_certificate_checks_only_for_local_hosts(): void {
+		$this->assertTrue( Probe::is_local_host( '127.0.0.1' ) );
+		$this->assertTrue( Probe::is_local_host( '10.0.0.5' ) );
+		$this->assertTrue( Probe::is_local_host( 'localhost' ) );
+		$this->assertTrue( Probe::is_local_host( 'wordpress' ) );
+		$this->assertTrue( Probe::is_local_host( 'site.test' ) );
+		$this->assertFalse( Probe::is_local_host( 'example.com' ) );
+		$this->assertFalse( Probe::is_local_host( '93.184.216.34' ) );
+	}
+
 	public function test_owner_of_options_from_leftovers(): void {
 		require_once dirname( __DIR__ ) . '/Stubs/leftovers.php';
 		Functions\when( 'get_plugins' )->justReturn( array() );
