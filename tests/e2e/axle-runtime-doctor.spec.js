@@ -215,8 +215,12 @@ test.describe( 'Axle Runtime Doctor', () => {
 		expect( mail[ 0 ].to ).toEqual( [ 'ops@example.com' ] );
 		expect( mail[ 0 ].subject ).toContain( 'Runtime check got worse: Everyone on the server can read wp-config.php' );
 
+		await page.goto( '/wp-admin/edit.php' );
+		await expect( page.locator( '.axle-runtime-doctor-notice' ) ).toHaveCount( 0 );
+
 		await page.goto( '/wp-admin/index.php' );
 		const notice = page.locator( '.axle-runtime-doctor-notice' );
+		await expect( notice ).toHaveClass( /is-dismissible/ );
 		await expect( notice ).toContainText( 'wp-config.php permissions: Good to Recommended.' );
 
 		await page.goto( `${ PAGE }&tab=compare&view=day` );
@@ -226,7 +230,9 @@ test.describe( 'Axle Runtime Doctor', () => {
 		await page.goto( '/wp-admin/index.php' );
 		await notice.getByRole( 'link', { name: 'Dismiss' } ).click();
 		await expect( page.locator( '.axle-runtime-doctor-notice' ) ).toHaveCount( 0 );
-		expect( h.wpRun( 'option', 'get', 'axle_runtime_doctor_notice' ).status ).toBe( 1 );
+		// Dismissing hides it for this person only; the alert stays for the other managers.
+		expect( h.wpRun( 'user', 'meta', 'get', '1', 'axle_runtime_doctor_notice_dismissed' ).stdout.trim() ).not.toBe( '' );
+		expect( h.wpRun( 'option', 'get', 'axle_runtime_doctor_notice' ).status ).toBe( 0 );
 	} );
 
 	test( 'front-end requests are sampled, and the screen runs and fires its JS action', async ( { page, browser } ) => {
