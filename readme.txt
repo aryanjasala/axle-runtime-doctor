@@ -76,9 +76,9 @@ The checks run once a day and keep the last 30 snapshots. Compare, "With another
 = Also =
 
 * Site Health shows the checks that matter most, and its Info tab lists every value.
-* "Turn autoload off" on any listed option, from the screen, WP-CLI or an ability, with an Undo link. Options WordPress itself needs are never switched off. An action fires with the values before and after, so an activity log can undo it too.
+* "Turn autoload off" on any listed option, from the screen or WP-CLI, with an Undo link. Options WordPress itself needs are never switched off. An action fires with the values before and after, so an activity log can undo it too.
 * On multisite the full screen is in Network Admin, and each site sees the checks about itself.
-* Abilities for AI agents on WordPress 6.9 and later: run-checks, get-report, list-slow-queries, get-page-cache, get-fix, export-report, list-imported-reports, compare-reports, disable-autoload, enable-autoload, get-timings, run-timing and confirm-update.
+* Abilities for AI agents on WordPress 6.9 and later: run-checks, get-report, list-slow-queries, get-page-cache, get-fix, export-report, list-imported-reports, compare-reports and get-timings. All read only.
 
 = WP-CLI =
 

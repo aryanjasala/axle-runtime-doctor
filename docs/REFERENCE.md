@@ -276,13 +276,11 @@ On WordPress 6.9 and later, Runtime Doctor registers [abilities](https://develop
 | `axle-runtime-doctor/export-report` | Read-only. The latest report as the portable document for comparing, with paths, hostnames and addresses taken out |
 | `axle-runtime-doctor/list-imported-reports` | Read-only. The reports kept from other sites: `id`, `name`, `added`, `source`, `host` |
 | `axle-runtime-doctor/compare-reports` | Read-only. `import_id` or `report` (as data), and `all`: what differs between this site and that report, worst first, with what each difference means. Nothing is stored |
-| `axle-runtime-doctor/disable-autoload` | Writes, not destructive, idempotent. `options`: turns autoload off for them. Options WordPress needs are skipped. Axle Read-Only Mode refuses it during a freeze |
-| `axle-runtime-doctor/enable-autoload` | Writes, not destructive, idempotent. `options`: turns autoload back on, to undo the one above. Axle Read-Only Mode refuses it during a freeze |
-
-Run them over REST with `GET .../run-checks/run?input[group]=opcache` and `POST .../disable-autoload/run` with `{ "input": { "options": [ "my_big_option" ] } }`.
 | `axle-runtime-doctor/get-timings` | Read-only. Timing runs, the pages that got slower in the latest one, and the updates logged |
-| `axle-runtime-doctor/run-timing` | Not read-only. Times the key pages now and stores the run |
-| `axle-runtime-doctor/confirm-update` | Not read-only, not destructive. `update` (an ID from `get-timings`), `url`. Loads a page with and without that plugin and returns both times. Needs the opt-in loader and `activate_plugins` |
+
+Run them over REST with `GET .../run-checks/run?input[group]=opcache`.
+
+The abilities only read. Turning autoload off, timing the pages and confirming an update stay on the screen and in WP-CLI, so an agent cannot change the site.
 
 ## WP-CLI
 
