@@ -180,6 +180,25 @@ final class RunnerHistoryTest extends DoctorTestCase {
 
 		$this->assertSame( 'Connection refused', $report['probe_error'] );
 		$this->assertSame( 'cli', $report['sapi'] );
+		$this->assertArrayNotHasKey( Alerts::NOTICE, $this->options );
+		$this->assertArrayNotHasKey( History::SNAPSHOTS, $this->options, 'A CLI fallback report is not saved as a snapshot' );
+	}
+
+	public function test_regressions_skip_a_cli_snapshot_full_of_info(): void {
+		$web = array(
+			'time'    => 1,
+			'sapi'    => 'web',
+			'results' => array( 'web' => array( 'status' => 'good', 'value' => '' ) ),
+		);
+		$cli = array(
+			'time'    => 2,
+			'sapi'    => 'cli',
+			'results' => array( 'web' => array( 'status' => 'info', 'value' => '' ) ),
+		);
+
+		$this->assertSame( $web, History::last_comparable( array( $web, $cli ) ) );
+		$this->assertNull( History::last_comparable( array( $cli ) ) );
+		$this->assertNull( History::last_comparable( array() ) );
 	}
 
 	public function test_run_from_wp_cli_uses_the_probe_report(): void {
