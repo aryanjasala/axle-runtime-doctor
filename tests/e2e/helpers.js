@@ -144,7 +144,7 @@ function reset() {
 	}
 	wpRun( 'transient', 'delete', 'axle_runtime_doctor_import_trash', '--network' );
 	wpRun( 'transient', 'delete', 'axle_runtime_doctor_import_trash' );
-	for ( const key of [ 'axle_runtime_doctor_flash', 'axle_runtime_doctor_compare_state', 'axle_runtime_doctor_cache_flash', 'axle_runtime_doctor_cache_state', 'axle_runtime_doctor_timeline_flash' ] ) {
+	for ( const key of [ 'axle_runtime_doctor_flash', 'axle_runtime_doctor_compare_state', 'axle_runtime_doctor_cache_flash', 'axle_runtime_doctor_cache_state', 'axle_runtime_doctor_timeline_flash', 'axle_runtime_doctor_notice_dismissed' ] ) {
 		wpRun( 'user', 'meta', 'delete', '1', key );
 	}
 }

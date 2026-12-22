@@ -144,7 +144,7 @@ final class Autoload {
 			}
 		}
 
-		if ( 'unknown' === $owner['status'] && '' === $owner['label'] ) {
+		if ( 'unknown' === $owner['status'] ) {
 			$owner = $this->plugin_owner( $name );
 		}
 
