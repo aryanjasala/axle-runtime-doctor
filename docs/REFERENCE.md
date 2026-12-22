@@ -169,6 +169,7 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_autoload_protected` | `( bool $protected, string $name )`. Options Runtime Doctor will not turn autoload off for. Default true for the options WordPress creates |
 | `axle_runtime_doctor_timing_enabled` | `( bool $on )`. Whether pages are timed daily and after updates. Default the setting, on |
 | `axle_runtime_doctor_slow_query_budget` | `( int $seconds )`. Seconds the slow query check may spend loading key pages. Default 60, or half of `max_execution_time` when lower. Pages left over are listed as skipped |
+| `axle_runtime_doctor_notice_screens` | `( string[] $screens )`. Screen IDs that show the regression notice. Default: the Runtime Doctor screen, Dashboard and Plugins |
 | `axle_runtime_doctor_timing_urls` | `( string[] $urls )`. The pages that are timed. Only pages of this site are used |
 | `axle_runtime_doctor_timing_page_count` | `( int $count )`. How many pages. Default 3, 1 to 6 |
 | `axle_runtime_doctor_timing_samples` | `( int $samples )`. Timed requests per page after the warm-up. Default 5, 1 to 11 |
