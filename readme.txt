@@ -28,7 +28,8 @@ Part of [Axle](https://axlewp.com/) by AryanX, a family of free plugins for runn
 * **Database**: the 20 biggest autoloaded options with their owner, autoloaded transients, options of inactive plugins, slow queries on your key pages, MyISAM tables, the largest tables, tables without a primary key, and the end of life of your MySQL or MariaDB release.
 * **Cron and loopback**: whether a real cron runs events when WP-Cron is off, duplicate events, events nothing handles, loopback speed and whether it goes out through a CDN or firewall.
 * **Page cache**: whether a cache answers a visitor, and what stops it (see below).
-* **Page timing**: the server time of your key pages over time, matched to updates (see below).
+* **Page timing**: the server time of your key pages over time, matched to updates, and to PHP, web server, object cache and OPcache changes (see below).
+* **Cron lag**: how late WP-Cron ran events over the last day, and the hooks that waited longest.
 * **Files**: wp-config.php readable by everyone, PHP files in uploads, PHP running as a different user from the file owner, wp-content not writable, and free disk space.
 
 = Real values, not WP-CLI's =
