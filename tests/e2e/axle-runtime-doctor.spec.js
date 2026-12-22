@@ -311,7 +311,6 @@ test.describe( 'Axle Runtime Doctor', () => {
 			expect( ( await client.call( 'POST', '/axle-runtime-doctor/v1/probe' ) ).status ).toBe( 403 );
 			if ( ! h.wpOlderThan( '6.9' ) ) {
 				expect( ( await client.call( 'GET', '/wp-abilities/v1/abilities/axle-runtime-doctor/get-report/run' ) ).status ).toBe( 403 );
-				expect( ( await client.call( 'POST', '/wp-abilities/v1/abilities/axle-runtime-doctor/disable-autoload/run', { input: { options: [ 'blogname' ] } } ) ).status ).toBe( 403 );
 			}
 		} finally {
 			await client.dispose();
@@ -319,7 +318,7 @@ test.describe( 'Axle Runtime Doctor', () => {
 		expect( h.wpRun( 'option', 'get', 'axle_runtime_doctor_report' ).status ).toBe( 1 );
 	} );
 
-	test( 'abilities run the checks, read the report and the fix, and turn autoload off', async ( { rest } ) => {
+	test( 'abilities run the checks, read the report and the fix, and none of them writes', async ( { rest } ) => {
 		test.skip( h.wpOlderThan( '6.9' ), 'The Abilities API arrived in WordPress 6.9.' );
 		wpEval( `add_option( 'ard_e2e_big2', str_repeat( 'y', 150 * 1024 ), '', true );` );
 		try {
@@ -343,11 +342,15 @@ test.describe( 'Axle Runtime Doctor', () => {
 			expect( slow.body.queries.length ).toBeLessThanOrEqual( 3 );
 			expect( slow.body.pages.length ).toBeGreaterThan( 0 );
 
-			const off = await rest( 'POST', `${ base }/disable-autoload/run`, { input: { options: [ 'ard_e2e_big2', 'ard_e2e_missing' ] } } );
-			expect( off.status ).toBe( 200 );
-			expect( off.body.changed ).toEqual( [ 'ard_e2e_big2' ] );
-			expect( off.body.skipped ).toHaveProperty( 'ard_e2e_missing' );
-			expect( wp( 'option', 'get-autoload', 'ard_e2e_big2' ) ).toBe( 'off' );
+			// Nothing the abilities offer changes the site: no ability writes.
+			const list = await rest( 'GET', '/wp-abilities/v1/abilities?per_page=100' );
+			const ours = list.body.filter( ( item ) => item.name.startsWith( 'axle-runtime-doctor/' ) );
+			expect( ours.length ).toBeGreaterThan( 0 );
+			for ( const item of ours ) {
+				expect( item.meta.annotations.readonly, item.name ).toBe( true );
+			}
+			expect( ours.map( ( item ) => item.name ) ).not.toContain( 'axle-runtime-doctor/disable-autoload' );
+			expect( wp( 'option', 'get-autoload', 'ard_e2e_big2' ) ).toBe( 'on' );
 		} finally {
 			wp( 'option', 'delete', 'ard_e2e_big2' );
 		}

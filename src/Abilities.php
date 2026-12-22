@@ -22,8 +22,9 @@ defined( 'ABSPATH' ) || exit;
  * Registers Runtime Doctor's abilities on WordPress 6.9 and later. On older
  * WordPress nothing here runs.
  *
- * The read-only ones only store the snapshot of a run. disable-autoload writes,
- * so Axle Read-Only Mode refuses it during a freeze.
+ * All of them are read-only: run-checks only stores the snapshot of a full run.
+ * Nothing here changes site settings; turning autoload off is the screen's and
+ * WP-CLI's job.
  */
 final class Abilities implements Service {
 
@@ -58,13 +59,6 @@ final class Abilities implements Service {
 	private Hosts $hosts;
 
 	/**
-	 * Autoloaded options.
-	 *
-	 * @var Autoload
-	 */
-	private Autoload $autoload;
-
-	/**
 	 * The checks.
 	 *
 	 * @var Registry
@@ -85,16 +79,14 @@ final class Abilities implements Service {
 	 * @param History  $history  Snapshots.
 	 * @param Fixes    $fixes    Fix data.
 	 * @param Hosts    $hosts    Host detection.
-	 * @param Autoload $autoload Autoloaded options.
 	 * @param Registry $registry The checks.
 	 * @param Library  $library  Kept reports from other sites.
 	 */
-	public function __construct( Runner $runner, History $history, Fixes $fixes, Hosts $hosts, Autoload $autoload, Registry $registry, Library $library ) {
+	public function __construct( Runner $runner, History $history, Fixes $fixes, Hosts $hosts, Registry $registry, Library $library ) {
 		$this->runner   = $runner;
 		$this->history  = $history;
 		$this->fixes    = $fixes;
 		$this->hosts    = $hosts;
-		$this->autoload = $autoload;
 		$this->registry = $registry;
 		$this->library  = $library;
 	}
@@ -138,7 +130,7 @@ final class Abilities implements Service {
 	}
 
 	/**
-	 * Registers the 10 abilities, from run-checks to enable-autoload.
+	 * Registers the 8 abilities, from run-checks to compare-reports.
 	 */
 	public function register_abilities(): void {
 		$report   = $this->report_schema();
@@ -402,82 +394,6 @@ final class Abilities implements Service {
 			),
 			array( $this, 'compare_reports' ),
 			$readonly
-		);
-
-		$this->ability(
-			'disable-autoload',
-			__( 'Turn autoload off for options', 'axle-runtime-doctor' ),
-			__( 'Stops WordPress from loading the given options on every request. The options and their values stay; they load when code asks for them. Options WordPress itself needs are skipped. Safe to repeat.', 'axle-runtime-doctor' ),
-			array(
-				'type'                 => 'object',
-				'properties'           => array(
-					'options' => array(
-						'type'     => 'array',
-						'items'    => array( 'type' => 'string' ),
-						'minItems' => 1,
-						'maxItems' => 100,
-					),
-				),
-				'required'             => array( 'options' ),
-				'additionalProperties' => false,
-			),
-			array(
-				'type'       => 'object',
-				'properties' => array(
-					'changed' => array(
-						'type'  => 'array',
-						'items' => array( 'type' => 'string' ),
-					),
-					'skipped' => array(
-						'type'                 => 'object',
-						'additionalProperties' => array( 'type' => 'string' ),
-					),
-				),
-			),
-			array( $this, 'disable_autoload' ),
-			array(
-				'readonly'    => false,
-				'destructive' => false,
-				'idempotent'  => true,
-			)
-		);
-
-		$this->ability(
-			'enable-autoload',
-			__( 'Turn autoload back on for options', 'axle-runtime-doctor' ),
-			__( 'Undoes disable-autoload: WordPress loads the given options on every request again. Values do not change. Safe to repeat.', 'axle-runtime-doctor' ),
-			array(
-				'type'                 => 'object',
-				'properties'           => array(
-					'options' => array(
-						'type'     => 'array',
-						'items'    => array( 'type' => 'string' ),
-						'minItems' => 1,
-						'maxItems' => 100,
-					),
-				),
-				'required'             => array( 'options' ),
-				'additionalProperties' => false,
-			),
-			array(
-				'type'       => 'object',
-				'properties' => array(
-					'changed' => array(
-						'type'  => 'array',
-						'items' => array( 'type' => 'string' ),
-					),
-					'skipped' => array(
-						'type'                 => 'object',
-						'additionalProperties' => array( 'type' => 'string' ),
-					),
-				),
-			),
-			array( $this, 'enable_autoload' ),
-			array(
-				'readonly'    => false,
-				'destructive' => false,
-				'idempotent'  => true,
-			)
 		);
 	}
 
@@ -753,38 +669,6 @@ final class Abilities implements Service {
 				'results'        => array( 'type' => 'object' ),
 				'settings'       => array( 'type' => 'object' ),
 			),
-		);
-	}
-
-	/**
-	 * Turns autoload off.
-	 *
-	 * @param array|null $input options.
-	 * @return array
-	 */
-	public function disable_autoload( $input = null ): array {
-		$input = (array) $input;
-		$done  = $this->autoload->disable( array_map( 'sanitize_text_field', (array) ( $input['options'] ?? array() ) ) );
-
-		return array(
-			'changed' => $done['changed'],
-			'skipped' => (object) $done['skipped'],
-		);
-	}
-
-	/**
-	 * Turns autoload back on.
-	 *
-	 * @param array|null $input options.
-	 * @return array
-	 */
-	public function enable_autoload( $input = null ): array {
-		$input = (array) $input;
-		$done  = $this->autoload->enable( array_map( 'sanitize_text_field', (array) ( $input['options'] ?? array() ) ) );
-
-		return array(
-			'changed' => $done['changed'],
-			'skipped' => (object) $done['skipped'],
 		);
 	}
 

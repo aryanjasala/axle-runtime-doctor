@@ -223,12 +223,12 @@ final class Plugin {
 			$updates,
 			new Markers( $updates ),
 			new Loader( $this->settings ),
-			new TimingAbilities( $this->timings, $confirm ),
+			new TimingAbilities(),
 			new Direct( $this->runner, $this->history ),
 			new Notice( $this->alerts ),
 			new SiteHealth( $this->runner, $this->history, $this->registry ),
 			new Privacy( $this->settings ),
-			new Abilities( $this->runner, $this->history, $this->fixes, $this->hosts, $this->autoload, $this->registry, $this->library ),
+			new Abilities( $this->runner, $this->history, $this->fixes, $this->hosts, $this->registry, $this->library ),
 		);
 
 		foreach ( $services as $service ) {

@@ -609,7 +609,7 @@ final class Command {
 	 * @param array $assoc_args Options.
 	 */
 	public function fix( $args, $assoc_args ): void {
-		$abilities = new Abilities( $this->runner, $this->history, $this->fixes, $this->hosts, $this->autoload, $this->registry, $this->library );
+		$abilities = new Abilities( $this->runner, $this->history, $this->fixes, $this->hosts, $this->registry, $this->library );
 		$fix       = $abilities->get_fix(
 			array(
 				'check' => (string) $args[0],
