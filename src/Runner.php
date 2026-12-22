@@ -112,7 +112,15 @@ final class Runner {
 			return $remote;
 		}
 
-		$report                = $this->run_local( array_merge( $args, array( 'sapi' => 'cli' ) ) );
+		// A CLI-only report has every web check as INFO: never save it as a snapshot to compare later runs with.
+		$fallback              = array_merge(
+			$args,
+			array(
+				'sapi' => 'cli',
+				'save' => false,
+			)
+		);
+		$report                = $this->run_local( $fallback );
 		$report['probe_error'] = is_wp_error( $remote ) ? $remote->get_error_message() : __( 'The probe sent an answer that is not a report.', 'axle-runtime-doctor' );
 
 		return $report;

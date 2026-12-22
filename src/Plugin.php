@@ -211,6 +211,7 @@ final class Plugin {
 		$updates  = new Updates( $this->timings );
 		$services = array(
 			new Probe(),
+			new CronLag(),
 			$this->sampler,
 			new Rest( $this->runner, $this->history ),
 			new Scheduler( $this->runner, $this->timings ),

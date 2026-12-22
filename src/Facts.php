@@ -404,13 +404,15 @@ final class Facts {
 	/**
 	 * Counts files whose name matches, walking at most $limit entries.
 	 *
-	 * @param string $folder  Folder.
-	 * @param string $pattern File name pattern.
-	 * @param int    $limit   Most entries to walk.
-	 * @param array  $found   Filled with the first 20 matches, relative to the folder.
+	 * @param string   $folder  Folder.
+	 * @param string   $pattern File name pattern.
+	 * @param int      $limit   Most entries to walk.
+	 * @param array    $found   Filled with the first 20 matches, relative to the folder.
+	 * @param int|null $entries Set to the entries walked, null when the limit was reached.
 	 * @return int|null Null when the limit was reached.
 	 */
-	public static function count_files( string $folder, string $pattern, int $limit, array &$found = array() ): ?int {
+	public static function count_files( string $folder, string $pattern, int $limit, array &$found = array(), ?int &$entries = null ): ?int {
+		$entries = 0;
 		if ( ! is_dir( $folder ) ) {
 			return 0;
 		}
@@ -427,8 +429,11 @@ final class Facts {
 			);
 			foreach ( $iterator as $file ) {
 				if ( ++$walked > $limit ) {
+					$entries = null;
+
 					return null;
 				}
+				$entries = $walked;
 				if ( $file->isFile() && preg_match( $pattern, $file->getFilename() ) ) {
 					++$count;
 					if ( count( $found ) < 20 ) {
@@ -710,6 +715,15 @@ final class Facts {
 	}
 
 	/**
+	 * How late WP-Cron ran events over the last day.
+	 *
+	 * @return array
+	 */
+	private function fact_cron_lag(): array {
+		return CronLag::summary( 24 );
+	}
+
+	/**
 	 * The site calling itself: time, status and what it passed through.
 	 *
 	 * @return array ok, ms, status, cdn, challenge, error, blocked_external.
@@ -805,8 +819,8 @@ final class Facts {
 		$found  = array();
 		$upload = wp_upload_dir( null, false );
 		$limit  = self::scan_limit();
-		$count  = self::count_files( (string) $upload['basedir'], '/\.(php\d?|phtml|phar)$/i', $limit, $found );
-		$walked = self::count_files( (string) $upload['basedir'], '/./', $limit );
+		$walked = 0;
+		$count  = self::count_files( (string) $upload['basedir'], '/\.(php\d?|phtml|phar)$/i', $limit, $found, $walked );
 
 		$owner   = @fileowner( ABSPATH . 'wp-settings.php' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- May be outside open_basedir.
 		$process = function_exists( 'posix_geteuid' ) ? posix_geteuid() : null;
@@ -980,6 +994,25 @@ final class Facts {
 	}
 
 	/**
+	 * Seconds the slow query check may spend loading pages, so a slow site does
+	 * not run past max_execution_time and lose the whole run.
+	 *
+	 * @return int
+	 */
+	public static function slow_query_budget(): int {
+		$limit   = (int) ini_get( 'max_execution_time' );
+		$default = $limit > 0 ? max( 10, min( 60, (int) floor( $limit / 2 ) ) ) : 60;
+
+		/**
+		 * Filters the seconds the slow query check may spend loading key pages.
+		 * Pages left when it runs out are listed as skipped.
+		 *
+		 * @param int $seconds Default: 60, or half of max_execution_time when that is lower.
+		 */
+		return max( 5, min( 300, (int) apply_filters( 'axle_runtime_doctor_slow_query_budget', $default ) ) );
+	}
+
+	/**
 	 * Loads the key pages with query logging on and groups their queries.
 	 *
 	 * @return array probed, failed, digests, threshold_ms, server.
@@ -988,7 +1021,13 @@ final class Facts {
 		$probed  = array();
 		$failed  = array();
 		$digests = array();
+		$started = microtime( true );
+		$budget  = self::slow_query_budget();
 		foreach ( self::probe_urls() as $url ) {
+			if ( microtime( true ) - $started > $budget ) {
+				$failed[] = $url . ' (' . __( 'skipped, the time for this check ran out', 'axle-runtime-doctor' ) . ')';
+				continue;
+			}
 			$page = Probe::page_queries( $url );
 			if ( is_wp_error( $page ) ) {
 				$failed[] = $url . ' (' . $page->get_error_message() . ')';
