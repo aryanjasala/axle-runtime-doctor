@@ -245,6 +245,27 @@ final class Probe implements Service {
 	}
 
 	/**
+	 * Whether a host is this machine or a private network address, where the
+	 * probe may skip certificate checks. A public host keeps them on, so the
+	 * token never travels over a connection that is not verified.
+	 *
+	 * @param string $host Host name or IP address.
+	 * @return bool
+	 */
+	public static function is_local_host( string $host ): bool {
+		$host = strtolower( trim( $host, '[]' ) );
+		if ( '' === $host || 'localhost' === $host || ( false === strpos( $host, '.' ) && false === strpos( $host, ':' ) ) ) {
+			// A bare name such as a Docker service.
+			return true;
+		}
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return false === filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+		}
+
+		return '.localhost' === substr( $host, -10 ) || '.local' === substr( $host, -6 ) || '.test' === substr( $host, -5 );
+	}
+
+	/**
 	 * Arguments for a loopback request.
 	 *
 	 * @param string $token   Probe token.
@@ -253,11 +274,13 @@ final class Probe implements Service {
 	 * @return array
 	 */
 	private static function request_args( string $token, int $timeout, string $url = '' ): array {
+		$target = self::loopback( '' !== $url ? $url : home_url( '/' ) );
+
 		return array(
 			'timeout'     => $timeout,
 			'redirection' => 0,
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter for loopback requests.
-			'sslverify'   => apply_filters( 'https_local_ssl_verify', false ),
+			'sslverify'   => apply_filters( 'https_local_ssl_verify', ! self::is_local_host( (string) wp_parse_url( $target, PHP_URL_HOST ) ) ),
 			'headers'     => array(
 				self::HEADER    => $token,
 				'Cache-Control' => 'no-cache',
