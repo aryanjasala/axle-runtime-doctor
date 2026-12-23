@@ -194,6 +194,12 @@ final class Command {
 	 * @param array $assoc_args Options.
 	 */
 	public function check( $args, $assoc_args ): void {
+		// A mistyped ID would run nothing and exit with 0, which a script reads as all good.
+		$unknown = $args ? array_diff( array_map( 'strval', (array) $args ), array_keys( $this->registry->all() ) ) : array();
+		if ( $unknown ) {
+			WP_CLI::error( sprintf( 'Unknown check: %s. Run `wp axle-runtime-doctor check --fields=id` to list them.', implode( ', ', $unknown ) ) );
+		}
+
 		$report = $this->runner->run(
 			array(
 				'checks' => array_map( 'strval', (array) $args ),
@@ -333,7 +339,10 @@ final class Command {
 			foreach ( (array) $run['regressions'] as $row ) {
 				WP_CLI::warning( (string) $row['summary'] );
 			}
-			WP_CLI::success( sprintf( 'Timed %d pages.', count( (array) $run['pages'] ) ) );
+			// A script reading csv, json or yaml gets the list alone on standard output.
+			if ( 'table' === (string) ( $assoc_args['format'] ?? 'table' ) ) {
+				WP_CLI::success( sprintf( 'Timed %d pages.', count( (array) $run['pages'] ) ) );
+			}
 		}
 
 		$rows = array();
@@ -1118,7 +1127,9 @@ final class Command {
 
 		$settings = $input ? $this->settings->save( $input ) : $this->settings->all();
 		if ( $input ) {
-			WP_CLI::success( 'Settings saved.' );
+			if ( 'table' === (string) ( $assoc_args['format'] ?? 'table' ) ) {
+				WP_CLI::success( 'Settings saved.' );
+			}
 			if ( ! empty( $input['confirm'] ) && ! $settings['confirm'] ) {
 				WP_CLI::warning( 'Confirm it stays off: the must-use plugins folder is not writable, or a file of another name is in the way.' );
 			}
