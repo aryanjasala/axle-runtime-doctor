@@ -113,7 +113,18 @@ final class Autoload {
 			'status' => 'unknown',
 		);
 
-		if ( in_array( $name, self::CORE, true ) || 0 === strpos( $name, '_transient_' ) || 0 === strpos( $name, '_site_transient_' ) || 0 === strpos( $name, 'widget_' ) || preg_match( '/^wp_\d*_?user_roles$|user_roles$/', $name ) ) {
+		$bare = (string) preg_replace( '/^_(?:site_)?transient_(?:timeout_)?/', '', $name, 1, $is_transient );
+
+		if ( $is_transient ) {
+			// A plugin's transient is that plugin's bloat: match the name after the prefix, and call it WordPress's only when no plugin fits.
+			$owner = $this->plugin_owner( $bare );
+			if ( 'unknown' === $owner['status'] ) {
+				$owner = array(
+					'label'  => __( 'WordPress', 'axle-runtime-doctor' ),
+					'status' => 'core',
+				);
+			}
+		} elseif ( in_array( $name, self::CORE, true ) || 0 === strpos( $name, 'widget_' ) || preg_match( '/^wp_\d*_?user_roles$|user_roles$/', $name ) ) {
 			$owner = array(
 				'label'  => __( 'WordPress', 'axle-runtime-doctor' ),
 				'status' => 'core',
@@ -233,15 +244,7 @@ final class Autoload {
 		}
 
 		if ( $targets ) {
-			if ( function_exists( 'wp_set_option_autoload_values' ) ) {
-				wp_set_option_autoload_values( array_fill_keys( $targets, false ) );
-			} else {
-				foreach ( $targets as $name ) {
-					$value = get_option( $name );
-					delete_option( $name );
-					add_option( $name, $value, '', false );
-				}
-			}
+			wp_set_option_autoload_values( array_fill_keys( $targets, false ) );
 
 			$after = $this->values( $targets );
 
@@ -285,15 +288,7 @@ final class Autoload {
 		}
 
 		if ( $targets ) {
-			if ( function_exists( 'wp_set_option_autoload_values' ) ) {
-				wp_set_option_autoload_values( array_fill_keys( $targets, true ) );
-			} else {
-				foreach ( $targets as $name ) {
-					$value = get_option( $name );
-					delete_option( $name );
-					add_option( $name, $value, '', true );
-				}
-			}
+			wp_set_option_autoload_values( array_fill_keys( $targets, true ) );
 
 			/**
 			 * Fires after autoload was turned back on for options.
