@@ -4,7 +4,7 @@ Tags: opcache, object cache, performance, site health, server
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,19 @@ Its settings, the last 30 snapshots (status and value per check), the latest ful
 6. Which update made the site slower: the timeline, the sentence naming the update, and Confirm it.
 
 == Changelog ==
+
+= 1.2.0 =
+* Fix: show the regression notice only on the plugin screen
+* Fix: escape helper markup late with a tight allow-list
+* Fix: keep abilities read only
+* New: show the exact PHP settings to apply, with a rollback
+* New: log PHP, server and OPcache changes on the timeline
+* New: report how late WP-Cron runs events
+* Fix: walk the uploads folder once and cap the slow query check
+* Fix: name the plugin behind an autoloaded transient
+* Fix: keep certificate checks on for a public loopback host
+* Fix: do not save a WP-CLI fallback report as a snapshot
+* Fix: show the regression notice on three screens, dismiss per person
 
 = 1.1.0 =
 * New: wrap long code values on small screens and prefix the UI asset handles
