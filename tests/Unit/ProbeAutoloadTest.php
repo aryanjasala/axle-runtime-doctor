@@ -236,6 +236,29 @@ final class ProbeAutoloadTest extends DoctorTestCase {
 		$this->assertSame( 'unknown', $autoload->owner( 'mystery_option' )['status'] );
 	}
 
+	public function test_count_files_reports_entries_walked_in_the_same_pass(): void {
+		$dir = sys_get_temp_dir() . '/ard-walk-' . uniqid();
+		mkdir( $dir );
+		touch( $dir . '/a.php' );
+		touch( $dir . '/b.jpg' );
+		Functions\when( 'wp_normalize_path' )->returnArg();
+		$found   = array();
+		$entries = 0;
+
+		$this->assertSame( 1, Facts::count_files( $dir, '/\.php$/', 100, $found, $entries ) );
+		$this->assertSame( 2, $entries );
+		$this->assertNull( Facts::count_files( $dir, '/\.php$/', 1, $found, $entries ) );
+		$this->assertNull( $entries );
+		unlink( $dir . '/a.php' );
+		unlink( $dir . '/b.jpg' );
+		rmdir( $dir );
+	}
+
+	public function test_slow_query_budget_is_clamped(): void {
+		Filters\expectApplied( 'axle_runtime_doctor_slow_query_budget' )->once()->andReturn( 9999 );
+		$this->assertSame( 300, Facts::slow_query_budget() );
+	}
+
 	public function test_a_plugins_transient_belongs_to_the_plugin(): void {
 		Functions\when( 'get_plugins' )->justReturn( array( 'woocommerce/woocommerce.php' => array( 'Name' => 'WooCommerce' ) ) );
 		Functions\when( 'is_plugin_active' )->justReturn( true );
