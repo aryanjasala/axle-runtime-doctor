@@ -684,6 +684,12 @@ final class Command {
 		if ( $done['changed'] ) {
 			WP_CLI::success( sprintf( 'Turned autoload %s for %d option(s).', $state, count( $done['changed'] ) ) );
 		}
+
+		// An option that is missing or protected fails the command; one already set as asked does not.
+		$already = 'off' === $state ? __( 'Autoload is already off', 'axle-runtime-doctor' ) : __( 'Autoload is already on', 'axle-runtime-doctor' );
+		if ( array_diff( $done['skipped'], array( $already ) ) ) {
+			WP_CLI::halt( 1 );
+		}
 	}
 
 	/**
