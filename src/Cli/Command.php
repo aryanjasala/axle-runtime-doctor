@@ -194,6 +194,12 @@ final class Command {
 	 * @param array $assoc_args Options.
 	 */
 	public function check( $args, $assoc_args ): void {
+		// A mistyped ID would run nothing and exit with 0, which a script reads as all good.
+		$unknown = $args ? array_diff( array_map( 'strval', (array) $args ), array_keys( $this->registry->all() ) ) : array();
+		if ( $unknown ) {
+			WP_CLI::error( sprintf( 'Unknown check: %s. Run `wp axle-runtime-doctor check --fields=id` to list them.', implode( ', ', $unknown ) ) );
+		}
+
 		$report = $this->runner->run(
 			array(
 				'checks' => array_map( 'strval', (array) $args ),
