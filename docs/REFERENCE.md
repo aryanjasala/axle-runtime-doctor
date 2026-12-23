@@ -63,6 +63,10 @@ It is written only when you turn **Confirm it** on in the settings (or run `wp a
 
 It does nothing unless the request is a GET on the front end and carries a 40 character token in the `X-Axle-Runtime-Doctor-Probe` header that matches a row this plugin wrote less than 60 seconds ago. The row is deleted as the request starts, so a token works once. No token, a wrong token, a used or expired token, a row that cannot be read: every plugin loads. It never leaves out Runtime Doctor itself. Visitors cannot get a token: only an administrator's action, WP-CLI or an ability makes one, and only for one request.
 
+## Settings to apply
+
+For a check that a PHP setting fixes (OPcache enable, memory, strings and file slots, `memory_limit`, `max_execution_time`, `max_input_vars`, `post_max_size`, `display_errors`), the fix card shows the setting now, the new value and the value to roll back to, and one snippet per place that can hold it: the PHP configuration, `.user.ini`, `.htaccess` (Apache module only) and Nginx `fastcgi_param`. A setting PHP only reads from its configuration is left out of the places that cannot hold it. Hosts that do not allow changes (WP Engine, Pressable, WordPress.com, VIP, Pantheon, Flywheel) get the words for support instead, and panel hosts (cPanel, Plesk, Hostinger, SiteGround, Cloudways, Kinsta) name the panel page. **Test again after you applied it** runs the check again and each row says whether the value changed. The per-host data is in `data/snippets.json`.
+
 ## Changes on the timeline
 
 The timeline holds more than updates. Each time the checks or the timing run in a web request, the plugin compares PHP, the web server, the object cache drop-in and the OPcache start time with the last look, and logs a difference as an entry: "PHP changed from 8.2.1 to 8.3.0", "OPcache restarted". The first look only sets the baseline, and one marker is logged at most once an hour, so a server that flaps does not fill the log. They count as changes for the "after ..." text of a slowdown, and the slowdown email adds one careful sentence on the likely cause: a change that touches every request is named first, a single update is named when it is alone, and the email says plainly that timing cannot prove a cause. The regression email lists the changes logged since the last run.
@@ -176,6 +180,8 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_timing_delay` | `( int $seconds, string $source )`. Wait after an update before timing. Default 45 |
 | `axle_runtime_doctor_timing_min_gap` | `( int $seconds )`. Least time between two timings started by Smoke Test. Default 300 |
 | `axle_runtime_doctor_timings_to_keep` | `( int $keep )`. Timing runs kept. Default 60 |
+| `axle_runtime_doctor_snippet_directives` | `( array $directives, string $check, array $result )`. The PHP settings suggested for a check: setting => value |
+| `axle_runtime_doctor_snippet_plan` | `( array $plan, array $result, array $host )`. The structured fix: `policy` (`files`, `panel`, `support`), `directives`, `targets`, `note`, `panel`, `restart` |
 | `axle_runtime_doctor_markers` | `( array $markers )`. What is remembered about the server between runs to log a change: `php`, `server`, `object_cache`, `opcache`. Remove a key to stop watching it |
 | `axle_runtime_doctor_likely_cause` | `( string $text, array $window )`. The careful sentence that names the likely cause of a slowdown in the email |
 | `axle_runtime_doctor_updates_to_keep` | `( int $keep )`. Updates kept in the log. Default 100 |
@@ -215,6 +221,7 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_timing_finished` | `( array $run )`. After the run is stored |
 | `axle_runtime_doctor_slowdown_detected` | `( array $row, array $run )`. A page got slower. `$row` has `label`, `before`, `after`, `delta`, `percent`, `updates` and `summary` |
 | `axle_runtime_doctor_slowdown_alert_sent` | `( string[] $recipients, array $slowdowns, bool $sent )`. After the slowdown email |
+| `axle_runtime_doctor_check_retested` | `( string $id )`. A check was run again by hand with Test again |
 | `axle_runtime_doctor_update_recorded` | `( array $event )`. An update was logged |
 | `axle_runtime_doctor_confirm_started` | `( array $event, string $url )`. Before a page is loaded without a plugin |
 | `axle_runtime_doctor_cron_lag_recorded` | `( int $hour, array $bucket )`. The lag of a WP-Cron run was added to its hour. `$bucket` has `runs`, `events`, `sum`, `max`, `late` and `hooks` |

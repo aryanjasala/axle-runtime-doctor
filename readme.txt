@@ -38,7 +38,7 @@ WP-CLI runs a different PHP from the one your visitors get: OPcache is usually o
 
 = A fix for your host =
 
-The plugin guesses your host from constants, environment variables, paths and the web server, shows the evidence, and lets you correct it. Every problem has the setting to change, where to change it on that host (WP Engine, Pressable, Kinsta, WordPress.com, WordPress VIP, Pantheon, GoDaddy, Flywheel, SiteGround, Cloudways, Hostinger, cPanel, Plesk, nginx, Apache), and a support ticket with your measured values, ready to paste.
+The plugin guesses your host from constants, environment variables, paths and the web server, shows the evidence, and lets you correct it. Every problem has the setting to change, where to change it on that host (WP Engine, Pressable, Kinsta, WordPress.com, WordPress VIP, Pantheon, GoDaddy, Flywheel, SiteGround, Cloudways, Hostinger, cPanel, Plesk, nginx, Apache), and a support ticket with your measured values, ready to paste. For settings PHP can change, the exact lines for your setup (the PHP configuration, .user.ini, .htaccess or Nginx), the value to roll back to, and a button to test again once you applied them.
 
 = Compare two sites =
 
