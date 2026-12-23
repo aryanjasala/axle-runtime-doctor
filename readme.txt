@@ -4,7 +4,7 @@ Tags: opcache, object cache, performance, site health, server
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,11 @@ Its settings, the last 30 snapshots (status and value per check), the latest ful
 6. Which update made the site slower: the timeline, the sentence naming the update, and Confirm it.
 
 == Changelog ==
+
+= 1.2.1 =
+* Fix: exit with 1 when autoload skips a missing or protected option
+* Fix: fail the check command on an unknown check ID
+* Fix: keep success messages out of csv, json and yaml output
 
 = 1.2.0 =
 * Fix: show the regression notice only on the plugin screen
