@@ -837,7 +837,7 @@
 			]
 		},
 		{
-			"name": "Regression notice on the dashboard",
+			"name": "Regression notice on the Runtime Doctor screen",
 			"setup": [
 				{
 					"js": "helpers.js",
@@ -848,7 +848,7 @@
 					"update_option( 'axle_runtime_doctor_notice', array( 'time' => time(), 'regressions' => array( array( 'id' => 'opcache_coverage', 'label' => 'OPcache coverage', 'before' => 'good', 'after' => 'critical', 'summary' => 'OPcache is skipping wp-content' ) ) ), false );"
 				]
 			],
-			"url": "/wp-admin/index.php",
+			"url": "/wp-admin/tools.php?page=axle-runtime-doctor",
 			"include": [
 				".axle-runtime-doctor-notice"
 			],

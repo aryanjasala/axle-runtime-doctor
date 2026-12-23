@@ -15,9 +15,9 @@ use AryanX\Axle\RuntimeDoctor\Settings;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows the checks that got worse on the plugin screen, the Dashboard and the
- * Plugins screen, to everyone who may open the screen, until each of them
- * dismisses it. Dismissing hides it for that person only.
+ * Shows the checks that got worse on the plugin screen, to everyone who may
+ * open the screen, until each of them dismisses it. Dismissing hides it for
+ * that person only. The axle_runtime_doctor_notice_screens filter adds screens.
  */
 final class Notice implements Service {
 
@@ -95,11 +95,11 @@ final class Notice implements Service {
 		/**
 		 * Filters the screens that show the regression notice.
 		 *
-		 * @param string[] $screens Screen IDs: the plugin screen, Dashboard and Plugins by default.
+		 * @param string[] $screens Screen IDs. Only the plugin's own screen by default; wordpress.org asks plugins to keep notices there.
 		 */
 		$screens = (array) apply_filters(
 			'axle_runtime_doctor_notice_screens',
-			array( 'dashboard', 'dashboard-network', 'plugins', 'plugins-network', 'tools_page_' . Page::SLUG, 'settings_page_' . Page::SLUG . '-network' )
+			array( 'tools_page_' . Page::SLUG, 'settings_page_' . Page::SLUG . '-network' )
 		);
 
 		return '' !== $id && in_array( $id, $screens, true );

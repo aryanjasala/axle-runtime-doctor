@@ -218,7 +218,13 @@ test.describe( 'Axle Runtime Doctor', () => {
 		await page.goto( '/wp-admin/edit.php' );
 		await expect( page.locator( '.axle-runtime-doctor-notice' ) ).toHaveCount( 0 );
 
+		// Only the plugin's own screen shows it.
 		await page.goto( '/wp-admin/index.php' );
+		await expect( page.locator( '.axle-runtime-doctor-notice' ) ).toHaveCount( 0 );
+		await page.goto( '/wp-admin/plugins.php' );
+		await expect( page.locator( '.axle-runtime-doctor-notice' ) ).toHaveCount( 0 );
+
+		await page.goto( PAGE );
 		const notice = page.locator( '.axle-runtime-doctor-notice' );
 		await expect( notice ).toHaveClass( /is-dismissible/ );
 		await expect( notice ).toContainText( 'wp-config.php permissions: Good to Recommended.' );
@@ -227,7 +233,7 @@ test.describe( 'Axle Runtime Doctor', () => {
 		await expect( page.locator( '.ard-history-checks tr.ard-regressed[data-check="fs_config"]' ) ).toContainText( 'Regression' );
 		await expect( page.locator( '.ard-snapshots tbody tr' ) ).toHaveCount( 2 );
 
-		await page.goto( '/wp-admin/index.php' );
+		await page.goto( PAGE );
 		await notice.getByRole( 'link', { name: 'Dismiss' } ).click();
 		await expect( page.locator( '.axle-runtime-doctor-notice' ) ).toHaveCount( 0 );
 		// Dismissing hides it for this person only; the alert stays for the other managers.
