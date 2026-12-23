@@ -342,6 +342,11 @@ final class TimelinePanel implements Service {
 			'theme'  => __( 'Theme', 'axle-runtime-doctor' ),
 			'core'   => __( 'WordPress', 'axle-runtime-doctor' ),
 			'deploy' => __( 'Deploy', 'axle-runtime-doctor' ),
+		) + array(
+			'php'          => __( 'PHP', 'axle-runtime-doctor' ),
+			'server'       => __( 'Server', 'axle-runtime-doctor' ),
+			'object_cache' => __( 'Object cache', 'axle-runtime-doctor' ),
+			'opcache'      => __( 'OPcache', 'axle-runtime-doctor' ),
 		);
 
 		return $labels[ $type ] ?? $type;

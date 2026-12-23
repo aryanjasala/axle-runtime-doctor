@@ -435,6 +435,48 @@ final class Timings implements Service {
 	}
 
 	/**
+	 * One careful sentence on what probably slowed a page, from the changes in
+	 * between. A change to the server or core touches every request, so it is
+	 * named first; a single plugin or theme update is named when it is alone.
+	 * Timing cannot prove a cause, so the sentence says so.
+	 *
+	 * @param array[] $window Changes logged between two timings.
+	 * @return string Empty when there is nothing to say.
+	 */
+	public static function likely_cause( array $window ): string {
+		if ( ! $window ) {
+			return '';
+		}
+
+		$shared = array_values(
+			array_filter(
+				$window,
+				static function ( $event ) {
+					return Markers::is_server_change( (string) ( $event['type'] ?? '' ) ) || 'core' === ( $event['type'] ?? '' );
+				}
+			)
+		);
+		if ( 1 === count( $shared ) ) {
+			/* translators: %s: a change, such as "PHP changed from 8.2 to 8.3". */
+			$text = sprintf( __( 'A change that touches every request happened in this window: %s. It is the first place to look, but timing alone cannot prove it.', 'axle-runtime-doctor' ), Updates::describe( $shared[0] ) );
+		} elseif ( 1 === count( $window ) ) {
+			/* translators: %s: an update, such as "Elementor 3.25 to 3.26". */
+			$text = sprintf( __( 'The only change in this window is %s. It may be the cause, but timing alone cannot prove it.', 'axle-runtime-doctor' ), Updates::describe( $window[0] ) );
+		} else {
+			/* translators: %d: number of changes. */
+			$text = sprintf( __( '%d changes landed in this window, so none can be named as the cause. Use Confirm it on each plugin update to tell them apart.', 'axle-runtime-doctor' ), count( $window ) );
+		}
+
+		/**
+		 * Filters the sentence that names the likely cause of a slowdown.
+		 *
+		 * @param string  $text   The sentence.
+		 * @param array[] $window Changes logged between the two timings.
+		 */
+		return (string) apply_filters( 'axle_runtime_doctor_likely_cause', $text, $window );
+	}
+
+	/**
 	 * Every run, oldest first.
 	 *
 	 * @return array[]

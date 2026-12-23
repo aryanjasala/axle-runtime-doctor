@@ -37,8 +37,9 @@ final class Alerts {
 	 *
 	 * @param array[] $regressions id, label, before, after, summary.
 	 * @param array   $report      The new report.
+	 * @param int     $since       Time of the snapshot compared with, to list the changes logged since. 0 for none.
 	 */
-	public function send( array $regressions, array $report ): void {
+	public function send( array $regressions, array $report, int $since = 0 ): void {
 		Store::set(
 			self::NOTICE,
 			array(
@@ -58,15 +59,29 @@ final class Alerts {
 			/* translators: 1: check name, 2: status before, 3: status now, 4: summary. */
 			$lines[] = sprintf( __( '- %1$s: %2$s to %3$s. %4$s', 'axle-runtime-doctor' ), $regression['label'], Result::status_label( $regression['before'] ), Result::status_label( $regression['after'] ), $regression['summary'] );
 		}
+		$changes    = $since > 0 ? Timing\Updates::between( $since, (int) ( $report['time'] ?? time() ) ) : array();
+		$since_text = '';
+		if ( $changes ) {
+			$since_text = "\n" . __( 'Changes logged since the last run:', 'axle-runtime-doctor' ) . "\n" . implode(
+				"\n",
+				array_map(
+					static function ( $change ) {
+						return '- ' . Timing\Updates::describe( $change );
+					},
+					array_slice( $changes, -8 ) 
+				) 
+			) . "\n" . __( 'A change near a regression is a lead, not proof.', 'axle-runtime-doctor' ) . "\n";
+		}
 		$email = array(
 			/* translators: 1: site name, 2: first regression. */
 			'subject' => sprintf( __( '[%1$s] Runtime check got worse: %2$s', 'axle-runtime-doctor' ), $site, $regressions[0]['summary'] ),
 			'message' => sprintf(
-				/* translators: 1: site address, 2: list of changes, 3: screen address. */
-				__( "The latest runtime check of %1\$s found checks that got worse since the last one:\n\n%2\$s\n\nSee the details and how to fix them:\n%3\$s\n", 'axle-runtime-doctor' ),
+				/* translators: 1: site address, 2: list of changes, 3: screen address, 4: changes logged since the last run. */
+				__( "The latest runtime check of %1\$s found checks that got worse since the last one:\n\n%2\$s\n%4\$s\nSee the details and how to fix them:\n%3\$s\n", 'axle-runtime-doctor' ),
 				home_url( '/' ),
 				implode( "\n", $lines ),
-				Admin\Page::url()
+				Admin\Page::url(),
+				$since_text
 			),
 		);
 
@@ -145,6 +160,11 @@ final class Alerts {
 		$lines = array();
 		foreach ( $slowdowns as $slowdown ) {
 			$lines[] = '- ' . $slowdown['summary'];
+		}
+		$likely = Timing\Timings::likely_cause( array_values( array_filter( array_map( array( Timing\Updates::class, 'find' ), (array) ( $slowdowns[0]['updates'] ?? array() ) ) ) ) );
+		if ( '' !== $likely ) {
+			$lines[] = '';
+			$lines[] = $likely;
 		}
 		$email = array(
 			/* translators: 1: site name, 2: what happened, naming the update. */

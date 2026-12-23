@@ -63,6 +63,10 @@ It is written only when you turn **Confirm it** on in the settings (or run `wp a
 
 It does nothing unless the request is a GET on the front end and carries a 40 character token in the `X-Axle-Runtime-Doctor-Probe` header that matches a row this plugin wrote less than 60 seconds ago. The row is deleted as the request starts, so a token works once. No token, a wrong token, a used or expired token, a row that cannot be read: every plugin loads. It never leaves out Runtime Doctor itself. Visitors cannot get a token: only an administrator's action, WP-CLI or an ability makes one, and only for one request.
 
+## Changes on the timeline
+
+The timeline holds more than updates. Each time the checks or the timing run in a web request, the plugin compares PHP, the web server, the object cache drop-in and the OPcache start time with the last look, and logs a difference as an entry: "PHP changed from 8.2.1 to 8.3.0", "OPcache restarted". The first look only sets the baseline, and one marker is logged at most once an hour, so a server that flaps does not fill the log. They count as changes for the "after ..." text of a slowdown, and the slowdown email adds one careful sentence on the likely cause: a change that touches every request is named first, a single update is named when it is alone, and the email says plainly that timing cannot prove a cause. The regression email lists the changes logged since the last run.
+
 ## Cron lag
 
 WP-Cron runs when a visitor loads a page, so a quiet site runs events late and a blocked loopback runs none. On every WP-Cron request the plugin compares the events that were already due with the time now, and adds the lag to an hour bucket in one option. Nothing is written on front-end requests, and a cron run with nothing due writes at most every 15 minutes. There is no table.
@@ -172,6 +176,8 @@ Every threshold can be changed on the Settings tab or with `axle_runtime_doctor_
 | `axle_runtime_doctor_timing_delay` | `( int $seconds, string $source )`. Wait after an update before timing. Default 45 |
 | `axle_runtime_doctor_timing_min_gap` | `( int $seconds )`. Least time between two timings started by Smoke Test. Default 300 |
 | `axle_runtime_doctor_timings_to_keep` | `( int $keep )`. Timing runs kept. Default 60 |
+| `axle_runtime_doctor_markers` | `( array $markers )`. What is remembered about the server between runs to log a change: `php`, `server`, `object_cache`, `opcache`. Remove a key to stop watching it |
+| `axle_runtime_doctor_likely_cause` | `( string $text, array $window )`. The careful sentence that names the likely cause of a slowdown in the email |
 | `axle_runtime_doctor_updates_to_keep` | `( int $keep )`. Updates kept in the log. Default 100 |
 | `axle_runtime_doctor_update_event` | `( array $event )`. An update before it is logged. Return an empty value to leave it out |
 | `axle_runtime_doctor_cron_lag_threshold` | `( int $seconds )`. How long an event may wait before the lag report counts it as late. Default 3600, 60 to 86400 |
@@ -316,6 +322,7 @@ wp axle-runtime-doctor settings [--host=<host>] [--sampling=on|off] [--sample-ra
 | `axle_runtime_doctor_notice` | The open regression notice |
 | `axle_runtime_doctor_imports` | Reports kept from other sites: name, date, how they came, and the clean report. Up to 10 |
 | `axle_runtime_doctor_page_cache` | The last page cache test: per page the verdict of the headers, cookie names (never values), what stops a cache and the trace. Per site on multisite |
+| `axle_runtime_doctor_markers` | What the server looked like at the last run (PHP version, web server, object cache drop-in, OPcache start time), to log a change |
 | `axle_runtime_doctor_updates` | The last 100 updates (plugins, themes, core, deploys): name, versions before and after, time |
 | `axle_runtime_doctor_timings` | The last 60 timing runs: per page the median, the samples, the status, and the updates in between |
 | `axle_runtime_doctor_cron_lag` | Hour buckets of cron lag, one entry per hour for 7 days: runs, events, total and longest wait, late events and the hooks behind them |
