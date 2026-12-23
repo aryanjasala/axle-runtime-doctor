@@ -490,7 +490,7 @@ final class Page implements Service {
 					) 
 				) . '">' . esc_html__( 'Undo', 'axle-runtime-doctor' ) . '</a>';
 			}
-			printf( '<div class="notice notice-%1$s is-dismissible ard-notice" role="status"><p>%2$s%3$s</p></div>', esc_attr( $messages[ $message ][0] ), esc_html( $messages[ $message ][1] ), $undo ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+			printf( '<div class="notice notice-%1$s is-dismissible ard-notice" role="status"><p>%2$s%3$s</p></div>', esc_attr( $messages[ $message ][0] ), esc_html( $messages[ $message ][1] ), wp_kses( $undo, Html::allowed() ) );
 		}
 	}
 
@@ -600,7 +600,7 @@ final class Page implements Service {
 			echo '<li>' . esc_html( (string) $line ) . '</li>';
 		}
 		echo '</ul></details></dd>';
-		echo '<dt>' . esc_html__( 'Last run', 'axle-runtime-doctor' ) . '</dt><dd>' . AxleUi::relative_time( (int) $report['time'] ) . ', '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in relative_time().
+		echo '<dt>' . esc_html__( 'Last run', 'axle-runtime-doctor' ) . '</dt><dd>' . wp_kses( AxleUi::relative_time( (int) $report['time'] ), Html::allowed() ) . ', ';
 		echo 'cli' === ( $report['sapi'] ?? '' ) ? esc_html__( 'in WP-CLI (the probe failed)', 'axle-runtime-doctor' ) : esc_html__( 'in the web server', 'axle-runtime-doctor' );
 		echo '</dd></dl>';
 		$this->run_form( __( 'Run checks again', 'axle-runtime-doctor' ) );
@@ -652,7 +652,7 @@ final class Page implements Service {
 
 		echo '<div class="axle-card ard-check ard-check--' . esc_attr( $status ) . '" id="ard-check-' . esc_attr( $id ) . '" data-check="' . esc_attr( $id ) . '">';
 		echo '<div class="ard-check-head">';
-		echo self::badge( $status ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in badge().
+		echo wp_kses( self::badge( $status ), Html::allowed() );
 		echo '<h3 class="ard-check-title">' . esc_html( (string) $result['label'] ) . '</h3>';
 		echo '<p class="ard-check-summary">' . esc_html( (string) $result['summary'] );
 		if ( ! empty( $result['inferred'] ) ) {
@@ -853,7 +853,7 @@ final class Page implements Service {
 				echo '<li class="ard-spark-dot ard-spark-dot--' . esc_attr( '' !== $status ? $status : 'none' ) . '" title="' . esc_attr( $when . ': ' . $label ) . '"><span class="screen-reader-text">' . esc_html( $when . ': ' . $label ) . '</span></li>';
 			}
 			echo '</ol></td>';
-			echo '<td>' . self::badge( (string) $now['status'] ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in badge().
+			echo '<td>' . wp_kses( self::badge( (string) $now['status'] ), Html::allowed() ) . '</td></tr>';
 		}
 		echo '</tbody></table></div>';
 
@@ -873,7 +873,7 @@ final class Page implements Service {
 				(array) ( $snapshot['regressions'] ?? array() )
 			);
 			echo '<tr' . ( $regressions ? ' class="ard-regressed"' : '' ) . '>';
-			echo '<td>' . AxleUi::relative_time( (int) $snapshot['time'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in relative_time().
+			echo '<td>' . wp_kses( AxleUi::relative_time( (int) $snapshot['time'] ), Html::allowed() ) . '</td>';
 			echo '<td>' . esc_html( $hosts[ $snapshot['host'] ] ?? (string) $snapshot['host'] ) . '</td>';
 			echo '<td>' . (int) $counts[ Result::CRITICAL ] . '</td><td>' . (int) $counts[ Result::RECOMMENDED ] . '</td><td>' . (int) $counts[ Result::GOOD ] . '</td>';
 			echo '<td>' . esc_html( $regressions ? implode( ', ', $regressions ) : '-' ) . '</td></tr>';

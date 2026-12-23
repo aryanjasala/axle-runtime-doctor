@@ -170,7 +170,7 @@ final class ComparePanel implements Service {
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . Exporter::filename() . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
-		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A JSON file, not HTML.
+		Html::output( $json );
 		exit;
 	}
 
@@ -570,7 +570,7 @@ final class ComparePanel implements Service {
 		echo '<th scope="col">' . esc_html__( 'What it means', 'axle-runtime-doctor' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			echo '<tr data-key="' . esc_attr( (string) $row['key'] ) . '"><th scope="row">' . esc_html( (string) $row['label'] ) . '<br><span class="axle-muted">' . esc_html( 'check' === $row['type'] ? __( 'Check', 'axle-runtime-doctor' ) : __( 'Setting', 'axle-runtime-doctor' ) ) . '</span></th>';
-			echo '<td class="ard-side-a">' . $this->side( $row['a'], $row['type'] ) . '</td><td class="ard-side-b">' . $this->side( $row['b'], $row['type'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in side().
+			echo '<td class="ard-side-a">' . wp_kses( $this->side( $row['a'], $row['type'] ), Html::allowed() ) . '</td><td class="ard-side-b">' . wp_kses( $this->side( $row['b'], $row['type'] ), Html::allowed() ) . '</td>';
 			echo '<td>' . esc_html( (string) $row['meaning'] ) . '</td></tr>';
 		}
 		echo '</tbody></table></div>';
@@ -700,8 +700,8 @@ final class ComparePanel implements Service {
 			$report = (array) $item['report'];
 			$dom    = 'ard-remove-' . $id;
 			echo '<tr data-report="' . esc_attr( (string) $id ) . '"><th scope="row">' . esc_html( (string) $item['name'] ) . '</th>';
-			echo '<td>' . AxleUi::relative_time( (int) $item['added'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in relative_time().
-			echo '<td>' . AxleUi::relative_time( (int) ( $report['time'] ?? 0 ), __( 'Not known', 'axle-runtime-doctor' ) ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in relative_time().
+			echo '<td>' . wp_kses( AxleUi::relative_time( (int) $item['added'] ), Html::allowed() ) . '</td>';
+			echo '<td>' . wp_kses( AxleUi::relative_time( (int) ( $report['time'] ?? 0 ), __( 'Not known', 'axle-runtime-doctor' ) ), Html::allowed() ) . '</td>';
 			echo '<td>' . esc_html( $sources[ $item['source'] ] ?? '' ) . '</td>';
 			echo '<td>' . esc_html( (string) ( $report['host']['label'] ?? '' ) ) . '</td><td>';
 			if ( $this->history->latest() ) {
