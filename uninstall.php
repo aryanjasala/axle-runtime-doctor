@@ -7,6 +7,9 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+// WP-CLI can uninstall while the plugin is still loaded: nothing may write after this.
+defined( 'AXLE_RUNTIME_DOCTOR_UNINSTALLED' ) || define( 'AXLE_RUNTIME_DOCTOR_UNINSTALLED', true );
+
 /**
  * Removes the plugin's data from the current site.
  */
