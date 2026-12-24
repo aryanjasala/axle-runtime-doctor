@@ -64,6 +64,11 @@ final class Sampler implements Service {
 	 * Takes a sample on 1 in N front-end requests.
 	 */
 	public function maybe_sample(): void {
+		// Uninstalled earlier in this request: the data, and maybe the files, are gone.
+		if ( defined( 'AXLE_RUNTIME_DOCTOR_UNINSTALLED' ) ) {
+			return;
+		}
+
 		$rate = $this->settings->sample_rate();
 		if ( $rate < 1 || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) || Probe::capturing() || Probe::timed() || PageCache\Tracer::active() ) {
 			return;
