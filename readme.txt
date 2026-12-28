@@ -12,6 +12,8 @@ Checks the server WordPress runs on: OPcache, object cache, PHP, cron, the page 
 
 == Description ==
 
+Runtime Doctor is part of Axle Smoke Test now. This is its last version. Install Smoke Test, deactivate this plugin and Smoke Test copies your settings and history. Open Tools > Smoke Test > Server to see the checks.
+
 A site is slow and the host says everything is fine. Often the cause is runtime config nobody checks. OPcache is on for WordPress but skips wp-content. OPcache memory is full. A Redis drop-in falls back to memory, with no error, because Redis is down. The PHP branch gets no security fixes, max_input_vars cuts off a big menu, or WP-Cron is off with no real cron behind it.
 
 Site Health says "Opcode cache is enabled" and stops there. Axle Runtime Doctor checks what Site Health does not, from inside a real web request, and tells you what to change on your host.

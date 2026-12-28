@@ -409,6 +409,7 @@ final class Page implements Service {
 		}
 		echo '<hr class="wp-header-end">';
 		$this->message();
+		$this->moved();
 
 		if ( self::full() ) {
 			echo '<nav class="nav-tab-wrapper ard-tabs" aria-label="' . esc_attr__( 'Runtime Doctor sections', 'axle-runtime-doctor' ) . '">';
@@ -447,6 +448,41 @@ final class Page implements Service {
 		echo '<div class="ard-live screen-reader-text" role="status" aria-live="polite"></div>';
 		AxleUi::footer();
 		echo '</div>';
+	}
+
+	/**
+	 * Says where these checks went. Only on this screen.
+	 */
+	private function moved(): void {
+		$here = class_exists( '\AryanX\Axle\SmokeTest\Doctor\Module' );
+		$url  = self::moved_url( $here );
+		echo '<div class="notice notice-info inline"><p><strong>' . esc_html__( 'Runtime Doctor is part of Axle Smoke Test now', 'axle-runtime-doctor' ) . '</strong></p><p>';
+		echo esc_html__( 'This is the last version of this plugin. Smoke Test has the same checks, and also tests your key pages after every update. When you deactivate this plugin, Smoke Test copies your settings, history and saved reports.', 'axle-runtime-doctor' );
+		echo '</p>';
+		if ( '' === $url ) {
+			echo '<p>' . esc_html__( 'Ask a network administrator to move over in Smoke Test.', 'axle-runtime-doctor' ) . '</p>';
+		} else {
+			echo '<p><a class="button" href="' . esc_url( $url ) . '">' . ( $here ? esc_html__( 'Move over in Smoke Test', 'axle-runtime-doctor' ) : esc_html__( 'Get Smoke Test from GitHub', 'axle-runtime-doctor' ) ) . '</a></p>';
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Where the button of the moved notice goes. On a network the server
+	 * checks are for network admins only, so nobody else gets a link.
+	 *
+	 * @param bool $here Whether Smoke Test with the server checks is active.
+	 * @return string The address, or an empty string for someone who gets no button.
+	 */
+	public static function moved_url( bool $here ): string {
+		if ( ! $here ) {
+			return 'https://github.com/aryanjasala/axle-smoke-test/releases/latest';
+		}
+		if ( is_multisite() ) {
+			return current_user_can( 'manage_network_options' ) ? network_admin_url( 'settings.php?page=axle-smoke-test-network&tab=server' ) : '';
+		}
+
+		return admin_url( 'tools.php?page=axle-smoke-test&tab=server' );
 	}
 
 	/**
