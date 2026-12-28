@@ -4,7 +4,7 @@ Tags: opcache, object cache, performance, site health, server
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,9 @@ Its settings, the last 30 snapshots (status and value per check), the latest ful
 6. Which update made the site slower: the timeline, the sentence naming the update, and Confirm it.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: point to Smoke Test, the new home of these checks
 
 = 1.2.2 =
 * Fix: stop writing once uninstall has run
