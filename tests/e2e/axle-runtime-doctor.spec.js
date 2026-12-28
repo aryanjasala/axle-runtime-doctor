@@ -361,4 +361,17 @@ test.describe( 'Axle Runtime Doctor', () => {
 			wp( 'option', 'delete', 'ard_e2e_big2' );
 		}
 	} );
+
+	test( 'the screen says the checks moved to Smoke Test, and nothing else does', async ( { page } ) => {
+		await page.goto( PAGE );
+		const notice = page.locator( '.notice-info.inline' ).filter( { hasText: 'Runtime Doctor is part of Axle Smoke Test now' } );
+		await expect( notice ).toBeVisible();
+		await expect( notice ).toContainText( 'This is the last version of this plugin' );
+		await expect( notice.getByRole( 'link', { name: 'Get Smoke Test from GitHub' } ) ).toHaveAttribute( 'href', 'https://github.com/aryanjasala/axle-smoke-test/releases/latest' );
+
+		for ( const url of [ '/wp-admin/index.php', '/wp-admin/plugins.php' ] ) {
+			await page.goto( url );
+			await expect( page.getByText( 'part of Axle Smoke Test now' ) ).toHaveCount( 0 );
+		}
+	} );
 } );
